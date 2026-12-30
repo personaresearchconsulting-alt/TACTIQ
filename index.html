@@ -1,293 +1,1683 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#101b2b">
-  <title>TACTIQ — Tes Kecermatan Digital</title>
-  <meta name="description" content="TACTIQ — Tes Kecermatan Digital oleh Persona Research & Consulting.">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TACTIQ — Latihan Tes Kecermatan Digital | Persona Research &amp; Consulting</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@400;700&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      color-scheme: light;
-      --navy:#101b2b; --navy2:#17263a; --ink:#202a36; --muted:#78818b;
-      --paper:#f7f6f2; --white:#fff; --line:#e7e5df; --accent:#c7a69c;
-      --soft:#eee8e2; --success:#28664d; --danger:#a33d3d;
-      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --navy: #081B33;
+      --navy-deep: #061426;
+      --navy-soft: #132C4B;
+      --ivory: #FAF4EC;
+      --cream: #F3ECE2;
+      --surface: #FFFFFF;
+      --blush: #C89B8B;
+      --blush-soft: #F3E2DB;
+      --blush-dark: #B38372;
+      --text: #081B33;
+      --text-muted: #526173;
+      --border: #E4DCD0;
+      --danger: #9B2C2C;
+      --danger-bg: #FDF2F2;
+      --success-bg: #ECF2F7;
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 24px;
+      --shadow-sm: 0 2px 10px rgba(8, 27, 51, 0.05);
+      --shadow-md: 0 12px 32px rgba(8, 27, 51, 0.09);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-serif: "Libre Baskerville", Georgia, "Times New Roman", serif;
     }
-    *{box-sizing:border-box}
-    body{margin:0;background:var(--paper);color:var(--ink);min-height:100vh}
-    button,input{font:inherit}
-    button{cursor:pointer}
-    .topbar{height:76px;padding:0 clamp(22px,6vw,88px);display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);background:rgba(255,255,255,.82)}
-    .brand{display:flex;align-items:center;gap:13px;color:var(--navy);text-decoration:none}
-    .brand-mark{width:35px;height:35px;border:1.5px solid var(--navy);display:grid;place-items:center;font-size:12px;font-weight:750;letter-spacing:-1px}
-    .brand-name{font-size:18px;font-weight:750;letter-spacing:2.7px}
-    .brand-caption{font-size:9px;letter-spacing:1.55px;color:#7b8188;margin-top:3px}
-    .top-note{font-size:11px;letter-spacing:1.25px;color:#858b91;text-transform:uppercase}
-    main{min-height:calc(100vh - 76px);display:flex;align-items:center;justify-content:center;padding:54px 22px}
-    .auth-layout{width:min(100%,1020px);display:grid;grid-template-columns:1fr 420px;gap:clamp(35px,7vw,90px);align-items:center}
-    .intro{padding:10px 0}
-    .eyebrow{font-size:10px;letter-spacing:2.4px;text-transform:uppercase;color:#9b786e;font-weight:700}
-    h1{font-size:clamp(38px,5vw,58px);line-height:1.08;letter-spacing:-2.6px;color:var(--navy);font-weight:650;margin:22px 0 18px}
-    .intro p{font-size:15px;line-height:1.85;color:#727b84;max-width:420px;margin:0}
-    .intro-rule{width:54px;height:2px;background:var(--accent);margin:32px 0 18px}
-    .company{font-size:11px;letter-spacing:1.4px;color:#6f7780}
-    .panel{background:var(--white);border:1px solid var(--line);padding:36px 34px;box-shadow:0 18px 55px rgba(25,35,48,.045)}
-    .panel h2{font-size:22px;letter-spacing:-.5px;color:var(--navy);margin:0 0 8px;font-weight:650}
-    .sub{font-size:13px;color:var(--muted);line-height:1.6;margin:0 0 27px}
-    .tabs{display:flex;border-bottom:1px solid var(--line);margin-bottom:24px}
-    .tab{border:0;background:transparent;color:#858b91;padding:0 0 12px;margin-right:25px;font-size:13px;font-weight:600;position:relative}
-    .tab.active{color:var(--navy)}
-    .tab.active:after{content:"";position:absolute;bottom:-1px;left:0;right:0;height:2px;background:var(--navy)}
-    .field{margin-bottom:17px}
-    label{display:block;font-size:11px;font-weight:650;color:#515b66;margin-bottom:8px;letter-spacing:.25px}
-    input{width:100%;height:47px;border:1px solid #dedfdc;background:#fff;padding:0 13px;color:var(--ink);outline:none;border-radius:0;font-size:13px}
-    input:focus{border-color:#8e9aa5;box-shadow:0 0 0 3px rgba(23,38,58,.06)}
-    input::placeholder{color:#b1b5b8}
-    .primary{width:100%;height:48px;border:1px solid var(--navy);background:var(--navy);color:#fff;font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-top:7px;transition:.2s}
-    .primary:hover{background:#20334c}
-    .primary:disabled{opacity:.55;cursor:wait}
-    .message{display:none;margin-top:17px;padding:12px 13px;font-size:12px;line-height:1.6;background:#f2f4f3;color:#46564e}
-    .message.show{display:block}
-    .message.error{background:#fbefee;color:var(--danger)}
-    .fineprint{font-size:10px;color:#9a9fa4;line-height:1.6;margin:21px 0 0}
-    .dashboard{width:min(100%,1040px);align-self:flex-start;margin:15px auto}
-    .welcome{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;margin-bottom:38px}
-    .welcome h1{font-size:38px;margin:12px 0 8px}
-    .welcome p{color:var(--muted);font-size:13px;margin:0}
-    .logout{border:1px solid #d8d9d6;background:transparent;color:#5f6871;padding:11px 17px;font-size:11px;letter-spacing:.7px}
-    .section-title{font-size:11px;letter-spacing:1.8px;text-transform:uppercase;color:#8b9298;margin:0 0 15px}
-    .products{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:17px}
-    .product{background:#fff;border:1px solid var(--line);padding:26px;min-height:190px;display:flex;flex-direction:column}
-    .product-code{font-size:10px;letter-spacing:1.7px;color:#a17f75;font-weight:700}
-    .product h3{font-size:22px;color:var(--navy);letter-spacing:.5px;margin:15px 0 7px}
-    .product p{font-size:12px;color:#7d858c;line-height:1.65;margin:0}
-    .product-status{margin-top:auto;padding-top:22px;font-size:11px;color:#8b9298}
-    .product-status.access{color:var(--success);font-weight:650}
-    .dashboard-foot{font-size:10px;color:#a0a4a7;margin-top:35px;letter-spacing:.4px}
-    .hidden{display:none!important}
-    @media(max-width:760px){
-      .topbar{height:66px;padding:0 20px}.top-note{display:none}
-      main{min-height:calc(100vh - 66px);padding:38px 20px}
-      .auth-layout{grid-template-columns:1fr;gap:28px;max-width:440px}
-      .intro{padding:0}.intro h1{font-size:39px;margin:14px 0 12px}
-      .intro p{font-size:13px}.intro-rule{margin:19px 0 12px}
-      .panel{padding:28px 24px}
-      .dashboard{margin:0}.welcome h1{font-size:31px}
-      .products{grid-template-columns:1fr}
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--ivory);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button, input { font-family: inherit; }
+
+    .container {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* ================= HEADER / NAV ================= */
+    .site-header {
+      background-color: var(--navy);
+      color: var(--ivory);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      border-bottom: 1px solid rgba(200, 155, 139, 0.25);
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 68px;
+      gap: 16px;
+    }
+
+    .brand-link {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+    }
+
+    .brand-logo-wrap {
+      width: 60px;
+      height: 34px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      color: var(--ivory);
+    }
+
+    .brand-divider-sm {
+      width: 1px;
+      height: 28px;
+      background: rgba(250, 244, 236, 0.35);
+      flex-shrink: 0;
+    }
+
+    .brand-text-group {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.15;
+    }
+
+    .brand-name {
+      font-family: var(--font-serif);
+      font-size: 1.05rem;
+      font-weight: 400;
+      letter-spacing: 0.04em;
+      color: var(--ivory);
+    }
+
+    .brand-sub {
+      font-size: 0.65rem;
+      letter-spacing: 0.01em;
+      color: #DFC0B4;
+      font-family: var(--font-serif);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: rgba(250, 244, 236, 0.88);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s, border-color 0.2s;
+    }
+
+    .nav-btn:hover,
+    .nav-btn.active {
+      color: var(--ivory);
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .nav-btn-outline {
+      border-color: rgba(200, 155, 139, 0.55);
+      color: var(--ivory);
+    }
+
+    .nav-btn-outline:hover { background: rgba(200, 155, 139, 0.18); }
+
+    .nav-btn-primary {
+      background: var(--blush);
+      color: var(--navy);
+      font-weight: 600;
+    }
+
+    .nav-btn-primary:hover { background: #D9B2A3; color: var(--navy); }
+
+    .mobile-menu-toggle {
+      display: none;
+      background: transparent;
+      border: 1px solid rgba(250, 244, 236, 0.28);
+      color: var(--ivory);
+      width: 40px;
+      height: 40px;
+      border-radius: 8px;
+      cursor: pointer;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+    }
+
+    .mobile-drawer {
+      display: none;
+      background: var(--navy-deep);
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 14px 20px 20px;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .mobile-drawer.open { display: flex; }
+
+    .mobile-drawer .nav-btn {
+      width: 100%;
+      text-align: left;
+      border-radius: 10px;
+      padding: 11px 14px;
+    }
+
+    /* ================= VIEWS / PAGES ================= */
+    main { flex: 1; }
+    .view-section { display: none; animation: fadeIn 0.22s ease; }
+    .view-section.active { display: block; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ================= WORDMARK TACTIQ (SVG SATU KESATUAN) ================= */
+    .tactiq-svg-lockup {
+      width: 100%;
+      max-width: 460px;
+      margin: 4px 0 22px;
+      display: block;
+    }
+
+    .tactiq-svg-lockup-sm {
+      max-width: 270px;
+      margin: 0 auto;
+    }
+
+    /* ================= LANDING HERO ================= */
+    .hero-section {
+      position: relative;
+      background-color: var(--ivory);
+      overflow: hidden;
+      padding: 58px 0 54px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .hero-curve-bg {
+      position: absolute;
+      top: -120px;
+      right: -120px;
+      width: 520px;
+      height: 520px;
+      border-radius: 50%;
+      background: var(--blush-soft);
+      opacity: 0.65;
+      pointer-events: none;
+    }
+
+    .hero-curve-left {
+      position: absolute;
+      top: -90px;
+      left: -130px;
+      width: 260px;
+      height: 260px;
+      border-radius: 50%;
+      background: var(--navy);
+      pointer-events: none;
+    }
+
+    .hero-curve-left-accent {
+      position: absolute;
+      top: -70px;
+      left: -102px;
+      width: 268px;
+      height: 268px;
+      border-radius: 50%;
+      border: 14px solid var(--blush);
+      opacity: 0.78;
+      pointer-events: none;
+    }
+
+    .hero-grid {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: 1.25fr 0.85fr;
+      gap: 44px;
+      align-items: center;
+    }
+
+    .hero-brand-lockup {
+      display: inline-flex;
+      align-items: center;
+      gap: 18px;
+      margin-bottom: 14px;
+    }
+
+    .hero-brand-divider {
+      width: 1.5px;
+      height: 48px;
+      background: var(--navy);
+    }
+
+    .hero-prc-label {
+      font-family: var(--font-serif);
+      font-size: 0.94rem;
+      color: var(--navy);
+      line-height: 1.32;
+    }
+
+    .hero-desc {
+      font-size: 0.98rem;
+      color: var(--text-muted);
+      max-width: 520px;
+      margin-bottom: 26px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 24px;
+      border-radius: 999px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.2s ease;
+    }
+
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-navy { background: var(--navy); color: var(--ivory); }
+    .btn-navy:hover:not(:disabled) { background: var(--navy-soft); }
+    .btn-blush { background: var(--blush); color: var(--navy); }
+    .btn-blush:hover:not(:disabled) { background: #D9B2A3; }
+    .btn-outline { background: transparent; border-color: var(--navy); color: var(--navy); }
+    .btn-outline:hover:not(:disabled) { background: rgba(8, 27, 51, 0.05); }
+    .btn-sm { padding: 8px 16px; font-size: 0.84rem; }
+    .btn-full { width: 100%; }
+
+    .hero-preview-card {
+      background: var(--navy);
+      color: var(--ivory);
+      border-radius: var(--radius-lg);
+      padding: 36px 28px;
+      text-align: center;
+      box-shadow: var(--shadow-md);
+      border: 1px solid rgba(200, 155, 139, 0.28);
+    }
+
+    .hero-preview-logo {
+      margin: 0 auto 14px;
+      display: flex;
+      justify-content: center;
+      color: var(--ivory);
+    }
+
+    .hero-preview-card h3 {
+      font-family: var(--font-serif);
+      font-size: 1.7rem;
+      letter-spacing: 0.03em;
+      font-weight: 400;
+      margin-bottom: 4px;
+    }
+
+    .hero-preview-card p.prc {
+      font-family: var(--font-serif);
+      font-size: 0.82rem;
+      color: #DFC0B4;
+      margin-bottom: 22px;
+    }
+
+    .hero-preview-meta {
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      padding-top: 18px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      text-align: left;
+    }
+
+    .preview-mini-box {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(200, 155, 139, 0.24);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+    }
+
+    .preview-mini-box strong {
+      display: block;
+      font-size: 0.78rem;
+      letter-spacing: 0.08em;
+      color: #DFC0B4;
+      margin-bottom: 2px;
+    }
+
+    .preview-mini-box span {
+      font-size: 0.78rem;
+      color: rgba(250, 244, 236, 0.84);
+    }
+
+    /* ================= PRODUCTS SECTION ================= */
+    .section-block { padding: 52px 0; }
+
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 24px;
+    }
+
+    .product-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 30px 28px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .product-card:hover {
+      border-color: var(--blush-dark);
+      box-shadow: var(--shadow-md);
+    }
+
+    .product-tag {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--cream);
+      color: var(--navy);
+      margin-bottom: 14px;
+    }
+
+    .product-card h3 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--navy);
+      letter-spacing: 0.04em;
+      margin-bottom: 10px;
+    }
+
+    .product-card p {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      margin-bottom: 20px;
+    }
+
+    .product-features {
+      list-style: none;
+      margin-bottom: 24px;
+      border-top: 1px solid var(--cream);
+      padding-top: 16px;
+    }
+
+    .product-features li {
+      font-size: 0.88rem;
+      color: var(--navy);
+      padding: 5px 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .product-features li::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--blush);
+      flex-shrink: 0;
+    }
+
+    .product-card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding-top: 14px;
+      border-top: 1px solid var(--cream);
+    }
+
+    .product-separate-note { font-size: 0.78rem; color: var(--text-muted); }
+
+    /* ================= AUTH PAGES ================= */
+    .auth-wrapper {
+      padding: 56px 20px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 36px 30px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .auth-header { text-align: center; margin-bottom: 24px; }
+
+    .auth-header p {
+      font-family: var(--font-serif);
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--cream);
+      padding: 4px;
+      border-radius: 999px;
+      margin-bottom: 24px;
+    }
+
+    .auth-tab {
+      background: transparent;
+      border: none;
+      padding: 9px 12px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .auth-tab.active { background: var(--navy); color: var(--ivory); }
+
+    .form-group { margin-bottom: 16px; }
+    .form-label { display: block; font-size: 0.84rem; font-weight: 600; color: var(--navy); margin-bottom: 6px; }
+    .input-wrap { position: relative; display: flex; align-items: center; }
+
+    .form-input {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--ivory);
+      color: var(--navy);
+      font-size: 0.94rem;
+      outline: none;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .form-input:focus { border-color: var(--navy); background: var(--surface); }
+
+    .pw-toggle {
+      position: absolute;
+      right: 10px;
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px 6px;
+    }
+
+    .alert-box {
+      display: none;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 0.86rem;
+      margin-bottom: 16px;
+      border: 1px solid transparent;
+    }
+
+    .alert-box.show { display: block; }
+    .alert-error { background: var(--danger-bg); color: var(--danger); border-color: #F2C9C9; }
+    .alert-info { background: var(--success-bg); color: var(--navy); border-color: #C7D6E4; }
+    .alert-warn { background: var(--blush-soft); color: var(--navy); border-color: var(--blush); }
+
+    /* ================= DASHBOARD ================= */
+    .page-header-band { background: var(--navy); color: var(--ivory); padding: 32px 0; }
+    .page-header-flex { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; }
+    .page-header-band h1 { font-size: 1.65rem; font-weight: 700; margin-bottom: 4px; }
+    .page-header-band p { font-size: 0.9rem; color: rgba(250, 244, 236, 0.8); }
+    .dashboard-body { padding: 34px 0 60px; }
+
+    .summary-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+
+    .summary-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .summary-label { font-size: 0.78rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); margin-bottom: 6px; }
+    .summary-value { font-size: 1.12rem; font-weight: 700; color: var(--navy); word-break: break-word; }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .status-active { background: var(--navy); color: var(--ivory); }
+    .status-inactive { background: var(--cream); color: var(--text-muted); border: 1px solid var(--border); }
+
+    .access-card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 12px; }
+
+    .access-meta {
+      background: var(--ivory);
+      border: 1px solid var(--cream);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      margin: 14px 0 18px;
+      font-size: 0.88rem;
+    }
+
+    .access-meta-row { display: flex; justify-content: space-between; padding: 4px 0; gap: 12px; }
+    .access-meta-row span:first-child { color: var(--text-muted); }
+    .access-meta-row strong { color: var(--navy); text-align: right; }
+
+    /* ================= PRODUCT DETAIL PAGE ================= */
+    .product-detail-wrap { padding: 36px 0 64px; }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--navy);
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      margin-bottom: 20px;
+    }
+
+    .detail-layout { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 28px; align-items: start; }
+
+    .detail-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 28px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .plan-list { display: flex; flex-direction: column; gap: 12px; margin: 20px 0 24px; }
+
+    .plan-option {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 14px 16px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--ivory);
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+
+    .plan-option.selected { background: var(--blush-soft); border-color: var(--blush-dark); }
+    .plan-left { display: flex; align-items: center; gap: 12px; }
+
+    .plan-radio {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 2px solid var(--navy);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .plan-option.selected .plan-radio::after {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--navy);
+    }
+
+    .plan-duration { font-weight: 700; color: var(--navy); font-size: 0.96rem; }
+    .plan-desc { font-size: 0.8rem; color: var(--text-muted); }
+    .plan-price { font-size: 0.84rem; font-weight: 600; color: var(--text-muted); text-align: right; }
+
+    /* ================= HISTORY PAGE ================= */
+    .table-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .table-responsive { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; min-width: 680px; }
+    thead { background: var(--navy); color: var(--ivory); }
+    th, td { padding: 13px 16px; text-align: left; font-size: 0.86rem; border-bottom: 1px solid var(--cream); }
+    th { font-weight: 600; letter-spacing: 0.04em; }
+
+    .empty-state { text-align: center; padding: 52px 24px; }
+
+    .empty-icon {
+      width: 48px;
+      height: 48px;
+      margin: 0 auto 14px;
+      border-radius: 50%;
+      background: var(--cream);
+      color: var(--navy);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 1.1rem;
+    }
+
+    .empty-state h3 { font-size: 1.08rem; color: var(--navy); margin-bottom: 6px; }
+    .empty-state p { font-size: 0.88rem; color: var(--text-muted); max-width: 420px; margin: 0 auto 18px; }
+
+    /* ================= FOOTER ================= */
+    .site-footer {
+      background: var(--navy);
+      color: rgba(250, 244, 236, 0.82);
+      padding: 28px 0;
+      margin-top: auto;
+      border-top: 1px solid rgba(200, 155, 139, 0.25);
+    }
+
+    .footer-inner { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 20px; }
+    .footer-brand { display: flex; align-items: center; gap: 14px; }
+    .footer-divider { width: 1px; height: 28px; background: rgba(250, 244, 236, 0.25); }
+    .footer-prc { font-family: var(--font-serif); font-size: 0.82rem; color: var(--ivory); }
+    .footer-notes { display: flex; flex-wrap: wrap; gap: 18px; font-size: 0.8rem; color: rgba(250, 244, 236, 0.72); }
+
+    /* ================= MODAL ================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(6, 20, 38, 0.62);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 200;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-box {
+      background: var(--surface);
+      border-radius: var(--radius-md);
+      max-width: 460px;
+      width: 100%;
+      padding: 28px;
+      box-shadow: var(--shadow-md);
+      border: 1px solid var(--border);
+    }
+
+    .modal-box h3 { font-size: 1.2rem; color: var(--navy); margin-bottom: 10px; }
+    .modal-box p { font-size: 0.9rem; color: var(--text-muted); margin-bottom: 20px; }
+
+    /* ================= RESPONSIVE ================= */
+    @media (max-width: 900px) {
+      .hero-grid, .detail-layout { grid-template-columns: 1fr; }
+      .products-grid, .summary-strip { grid-template-columns: 1fr; }
+      .hero-curve-left, .hero-curve-left-accent { display: none; }
+    }
+
+    @media (max-width: 720px) {
+      .nav-links { display: none; }
+      .mobile-menu-toggle { display: flex; }
+      .hero-section { padding: 40px 0 36px; }
+      .hero-preview-meta { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
-  <header class="topbar">
-    <a class="brand" href="/" aria-label="TACTIQ">
-      <span class="brand-mark">TQ</span>
-      <span><span class="brand-name">TACTIQ</span><span class="brand-caption">TES KECERMATAN DIGITAL</span></span>
-    </a>
-    <div class="top-note">A precision practice platform</div>
+
+  <!--
+    MONOGRAM GEOMETRIS TQ PERSIS REFERENSI (BUKAN OVAL PENUH, BUKAN R)
+    & WORDMARK TACTIQ MENYATU TANPA SPASI + EKOR BLUSH #C89B8B
+  -->
+  <svg style="display:none" aria-hidden="true">
+    <defs>
+      <symbol id="tq-mark" viewBox="0 0 210 120">
+        <g fill="currentColor">
+          <!-- 1. Batang vertikal T (terpisah dari lengkung Q) -->
+          <rect x="34" y="24" width="18" height="80" />
+
+          <!-- 2. Palang atas T menyambung lurus ke bahu kanan Q & berhenti di kanan bawah -->
+          <path d="
+            M 8 10
+            H 118
+            C 155 10 176 31 176 62
+            C 176 76 171 88 162 96
+            L 149 84
+            C 155 78 158 70 158 62
+            C 158 39 144 26 116 26
+            H 8
+            Z
+          " />
+
+          <!-- 3. Lengkung kiri-bawah Q (terbuka di atas & kiri, tidak menyentuh batang T) -->
+          <path d="
+            M 68 56
+            H 86
+            V 61
+            C 86 80 99 91 119 91
+            C 127 91 134 89 140 85
+            L 151 98
+            C 142 104 131 107 118 107
+            C 88 107 68 89 68 61
+            Z
+          " />
+
+          <!-- 4. Slash diagonal Q di kanan bawah -->
+          <polygon points="118,68 136,68 182,110 158,110" />
+        </g>
+      </symbol>
+
+      <symbol id="tactiq-wordmark" viewBox="0 0 620 155">
+        <text
+          x="310"
+          y="100"
+          text-anchor="middle"
+          fill="#081B33"
+          font-family="'Libre Baskerville', Georgia, 'Times New Roman', serif"
+          font-size="94"
+          font-weight="400"
+          letter-spacing="-1.5"
+        >TACTIQ</text>
+
+        <path
+          fill="#C89B8B"
+          d="M 480 92 C 503 91 525 103 544 119 C 554 127 564 131 574 129 C 577 128 578 132 573 135 C 560 142 544 139 529 128 C 513 116 497 104 480 100 Z"
+        />
+
+        <line x1="18" y1="138" x2="92" y2="138" stroke="#C89B8B" stroke-width="2.2" />
+
+        <text
+          x="310"
+          y="143"
+          text-anchor="middle"
+          fill="#081B33"
+          font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif"
+          font-size="15.5"
+          font-weight="600"
+          letter-spacing="4.2"
+        >LATIHAN TES KECERMATAN DIGITAL</text>
+
+        <line x1="528" y1="138" x2="602" y2="138" stroke="#C89B8B" stroke-width="2.2" />
+      </symbol>
+    </defs>
+  </svg>
+
+  <!-- ================= HEADER ================= -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand-link" onclick="navigate('landing')" role="button" tabindex="0" aria-label="Beranda TACTIQ">
+        <div class="brand-logo-wrap">
+          <svg width="60" height="34" aria-hidden="true"><use href="#tq-mark"></use></svg>
+        </div>
+        <span class="brand-divider-sm"></span>
+        <div class="brand-text-group">
+          <span class="brand-name">TACTIQ</span>
+          <span class="brand-sub">by Persona Research &amp; Consulting</span>
+        </div>
+      </div>
+
+      <nav class="nav-links" aria-label="Navigasi utama">
+        <button class="nav-btn" data-nav="landing" onclick="navigate('landing')">Beranda</button>
+        <button class="nav-btn" data-nav="product-cermat" onclick="navigate('product-cermat')">TACTIQ CERMAT</button>
+        <button class="nav-btn" data-nav="product-koran" onclick="navigate('product-koran')">TACTIQ KORAN</button>
+        <button class="nav-btn auth-only" style="display:none;" data-nav="dashboard" onclick="navigate('dashboard')">Dashboard</button>
+        <button class="nav-btn auth-only" style="display:none;" data-nav="history" onclick="navigate('history')">Riwayat</button>
+        <button class="nav-btn nav-btn-outline guest-only" data-nav="login" onclick="navigate('login')">Login</button>
+        <button class="nav-btn nav-btn-primary guest-only" data-nav="register" onclick="navigate('register')">Registrasi</button>
+        <button class="nav-btn nav-btn-outline auth-only" style="display:none;" onclick="handleLogout()">Logout</button>
+      </nav>
+
+      <button class="mobile-menu-toggle" onclick="toggleMobileMenu()" aria-label="Buka menu">&#9776;</button>
+    </div>
+
+    <div class="mobile-drawer" id="mobileDrawer">
+      <button class="nav-btn" onclick="navigate('landing'); toggleMobileMenu(false)">Beranda</button>
+      <button class="nav-btn" onclick="navigate('product-cermat'); toggleMobileMenu(false)">TACTIQ CERMAT</button>
+      <button class="nav-btn" onclick="navigate('product-koran'); toggleMobileMenu(false)">TACTIQ KORAN</button>
+      <button class="nav-btn auth-only" style="display:none;" onclick="navigate('dashboard'); toggleMobileMenu(false)">Dashboard</button>
+      <button class="nav-btn auth-only" style="display:none;" onclick="navigate('history'); toggleMobileMenu(false)">Riwayat Latihan</button>
+      <button class="nav-btn guest-only" onclick="navigate('login'); toggleMobileMenu(false)">Login</button>
+      <button class="nav-btn nav-btn-primary guest-only" onclick="navigate('register'); toggleMobileMenu(false)">Registrasi</button>
+      <button class="nav-btn auth-only" style="display:none;" onclick="handleLogout(); toggleMobileMenu(false)">Logout</button>
+    </div>
   </header>
 
   <main>
-    <section id="authView" class="auth-layout">
-      <div class="intro">
-        <div class="eyebrow">Test Preparation Platform</div>
-        <h1>Precision.<br>Focus. Accuracy.</h1>
-        <p>Platform latihan tes kecermatan digital yang dirancang untuk membantu peserta berlatih secara terstruktur, terukur, dan mandiri.</p>
-        <div class="intro-rule"></div>
-        <div class="company">PERSONA RESEARCH &amp; CONSULTING</div>
+    <!-- ================= 1. LANDING PAGE ================= -->
+    <section id="view-landing" class="view-section active">
+      <div class="hero-section">
+        <div class="hero-curve-bg"></div>
+        <div class="hero-curve-left"></div>
+        <div class="hero-curve-left-accent"></div>
+        <div class="container hero-grid">
+          <div>
+            <div class="hero-brand-lockup">
+              <div style="color:#081B33;">
+                <svg width="116" height="66" aria-label="Logo TQ"><use href="#tq-mark"></use></svg>
+              </div>
+              <span class="hero-brand-divider"></span>
+              <span class="hero-prc-label">by Persona Research<br />&amp; Consulting</span>
+            </div>
+
+            <svg class="tactiq-svg-lockup" viewBox="0 0 620 155" role="img" aria-label="TACTIQ Latihan Tes Kecermatan Digital">
+              <use href="#tactiq-wordmark"></use>
+            </svg>
+
+            <p class="hero-desc">
+              Platform latihan digital dari Persona Research &amp; Consulting dengan dua produk mandiri yang terpisah:
+              <strong>TACTIQ CERMAT</strong> untuk persiapan tes kecermatan seleksi POLRI dan <strong>TACTIQ KORAN</strong> untuk latihan hitung cepat.
+            </p>
+            <div class="hero-actions">
+              <button class="btn btn-navy guest-only" onclick="navigate('register')">Registrasi Akun</button>
+              <button class="btn btn-outline guest-only" onclick="navigate('login')">Login</button>
+              <button class="btn btn-navy auth-only" style="display:none;" onclick="navigate('dashboard')">Buka Dashboard</button>
+              <button class="btn btn-outline auth-only" style="display:none;" onclick="navigate('history')">Riwayat Latihan</button>
+            </div>
+          </div>
+
+          <div class="hero-preview-card">
+            <div class="hero-preview-logo">
+              <svg width="130" height="74" aria-hidden="true"><use href="#tq-mark"></use></svg>
+            </div>
+            <h3>TACTIQ</h3>
+            <p class="prc">by Persona Research &amp; Consulting</p>
+            <div class="hero-preview-meta">
+              <div class="preview-mini-box">
+                <strong>TACTIQ CERMAT</strong>
+                <span>Angka, Huruf, Simbol, &amp; Gambar (POLRI)</span>
+              </div>
+              <div class="preview-mini-box">
+                <strong>TACTIQ KORAN</strong>
+                <span>Latihan Tes Koran &amp; Hitung Cepat</span>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
 
-      <div class="panel">
-        <h2 id="formTitle">Selamat datang</h2>
-        <p class="sub" id="formSubtitle">Masuk untuk melanjutkan latihan Anda.</p>
-        <div class="tabs">
-          <button class="tab active" id="loginTab" type="button">Masuk</button>
-          <button class="tab" id="signupTab" type="button">Buat akun</button>
+      <div class="section-block">
+        <div class="container">
+          <div class="products-grid">
+            <div class="product-card">
+              <div>
+                <span class="product-tag">Produk 01</span>
+                <h3>TACTIQ CERMAT</h3>
+                <p>Latihan tes kecermatan digital untuk persiapan seleksi POLRI dengan format latihan yang terstruktur dan responsif.</p>
+                <ul class="product-features">
+                  <li>Pilihan masa akses: 7, 30, 90, dan 365 hari</li>
+                  <li>Status aktivasi mandiri berbasis akun Supabase</li>
+                  <li>Tidak termasuk akses TACTIQ KORAN</li>
+                </ul>
+              </div>
+              <div class="product-card-footer">
+                <span class="product-separate-note">Dijual terpisah</span>
+                <button class="btn btn-navy btn-sm" onclick="navigate('product-cermat')">Lihat Informasi Produk</button>
+              </div>
+            </div>
+
+            <div class="product-card">
+              <div>
+                <span class="product-tag">Produk 02</span>
+                <h3>TACTIQ KORAN</h3>
+                <p>Latihan tes koran atau hitung cepat digital untuk melatih konsentrasi, ketahanan kerja, dan konsistensi kecepatan.</p>
+                <ul class="product-features">
+                  <li>Pilihan masa akses: 7, 30, 90, dan 365 hari</li>
+                  <li>Status aktivasi mandiri berbasis akun Supabase</li>
+                  <li>Tidak termasuk akses TACTIQ CERMAT</li>
+                </ul>
+              </div>
+              <div class="product-card-footer">
+                <span class="product-separate-note">Dijual terpisah</span>
+                <button class="btn btn-navy btn-sm" onclick="navigate('product-koran')">Lihat Informasi Produk</button>
+              </div>
+            </div>
+          </div>
         </div>
-        <form id="authForm">
-          <div class="field hidden" id="nameField">
-            <label for="fullName">NAMA LENGKAP</label>
-            <input id="fullName" type="text" autocomplete="name" placeholder="Nama lengkap">
-          </div>
-          <div class="field">
-            <label for="email">EMAIL</label>
-            <input id="email" type="email" autocomplete="email" placeholder="nama@email.com" required>
-          </div>
-          <div class="field">
-            <label for="password">PASSWORD</label>
-            <input id="password" type="password" autocomplete="current-password" placeholder="Minimal 6 karakter" minlength="6" required>
-          </div>
-          <button class="primary" id="submitButton" type="submit">Masuk ke TACTIQ</button>
-          <div class="message" id="formMessage" role="status" aria-live="polite"></div>
-        </form>
-        <p class="fineprint">Dengan melanjutkan, Anda menggunakan layanan digital TACTIQ dari Persona Research &amp; Consulting.</p>
       </div>
     </section>
 
-    <section id="dashboardView" class="dashboard hidden">
-      <div class="welcome">
-        <div>
-          <div class="eyebrow">Member Area</div>
-          <h1 id="welcomeTitle">Dashboard</h1>
-          <p id="welcomeEmail"></p>
+    <!-- ================= 2. LOGIN & REGISTRASI ================= -->
+    <section id="view-login" class="view-section">
+      <div class="auth-wrapper">
+        <div class="auth-card">
+          <div class="auth-header">
+            <svg class="tactiq-svg-lockup tactiq-svg-lockup-sm" viewBox="0 0 620 155" aria-label="TACTIQ">
+              <use href="#tactiq-wordmark"></use>
+            </svg>
+            <p>by Persona Research &amp; Consulting</p>
+          </div>
+          <div class="auth-tabs">
+            <button class="auth-tab active" onclick="navigate('login')">Login</button>
+            <button class="auth-tab" onclick="navigate('register')">Daftar</button>
+          </div>
+
+          <div id="loginAlert" class="alert-box"></div>
+
+          <form id="loginForm" onsubmit="handleLogin(event)">
+            <div class="form-group">
+              <label class="form-label" for="loginEmail">Email</label>
+              <input class="form-input" type="email" id="loginEmail" placeholder="email@anda.com" required autocomplete="email" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="loginPassword">Password</label>
+              <div class="input-wrap">
+                <input class="form-input" type="password" id="loginPassword" placeholder="Masukkan password" required autocomplete="current-password" />
+                <button type="button" class="pw-toggle" onclick="togglePassword('loginPassword', this)">Lihat</button>
+              </div>
+            </div>
+            <button type="submit" id="loginSubmitBtn" class="btn btn-navy btn-full">Masuk</button>
+          </form>
         </div>
-        <button class="logout" id="logoutButton" type="button">KELUAR</button>
       </div>
-      <div class="section-title">Produk TACTIQ</div>
-      <div class="products">
-        <article class="product">
-          <div class="product-code">01 / CERMAT</div>
-          <h3>TACTIQ CERMAT</h3>
-          <p>Latihan tes kecermatan digital untuk persiapan seleksi POLRI.</p>
-          <div class="product-status" id="cermatStatus">Memeriksa status akses...</div>
-        </article>
-        <article class="product">
-          <div class="product-code">02 / KORAN</div>
-          <h3>TACTIQ KORAN</h3>
-          <p>Latihan tes hitung cepat dan ketahanan kerja secara terstruktur.</p>
-          <div class="product-status" id="koranStatus">Memeriksa status akses...</div>
-        </article>
+    </section>
+
+    <section id="view-register" class="view-section">
+      <div class="auth-wrapper">
+        <div class="auth-card">
+          <div class="auth-header">
+            <svg class="tactiq-svg-lockup tactiq-svg-lockup-sm" viewBox="0 0 620 155" aria-label="TACTIQ">
+              <use href="#tactiq-wordmark"></use>
+            </svg>
+            <p>by Persona Research &amp; Consulting</p>
+          </div>
+          <div class="auth-tabs">
+            <button class="auth-tab" onclick="navigate('login')">Login</button>
+            <button class="auth-tab active" onclick="navigate('register')">Daftar</button>
+          </div>
+
+          <div id="registerAlert" class="alert-box"></div>
+
+          <form id="registerForm" onsubmit="handleRegister(event)">
+            <div class="form-group">
+              <label class="form-label" for="regFullName">Nama Lengkap</label>
+              <input class="form-input" type="text" id="regFullName" placeholder="Nama lengkap Anda" required autocomplete="name" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="regEmail">Email</label>
+              <input class="form-input" type="email" id="regEmail" placeholder="email@anda.com" required autocomplete="email" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="regPassword">Password</label>
+              <div class="input-wrap">
+                <input class="form-input" type="password" id="regPassword" placeholder="Minimal 6 karakter" minlength="6" required autocomplete="new-password" />
+                <button type="button" class="pw-toggle" onclick="togglePassword('regPassword', this)">Lihat</button>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="regConfirmPassword">Konfirmasi Password</label>
+              <div class="input-wrap">
+                <input class="form-input" type="password" id="regConfirmPassword" placeholder="Ulangi password" minlength="6" required autocomplete="new-password" />
+                <button type="button" class="pw-toggle" onclick="togglePassword('regConfirmPassword', this)">Lihat</button>
+              </div>
+            </div>
+            <button type="submit" id="registerSubmitBtn" class="btn btn-navy btn-full">Buat Akun</button>
+          </form>
+        </div>
       </div>
-      <div class="dashboard-foot">TACTIQ · PERSONA RESEARCH &amp; CONSULTING</div>
+    </section>
+
+    <!-- ================= 3. DASHBOARD PENGGUNA ================= -->
+    <section id="view-dashboard" class="view-section">
+      <div class="page-header-band">
+        <div class="container page-header-flex">
+          <div>
+            <h1>Dashboard Pengguna</h1>
+            <p id="dashGreeting">Memuat data akun Anda...</p>
+          </div>
+          <button class="btn btn-blush btn-sm" onclick="refreshUserData()">Perbarui Status Akses</button>
+        </div>
+      </div>
+
+      <div class="container dashboard-body">
+        <div id="dashAlert" class="alert-box"></div>
+
+        <div class="summary-strip">
+          <div class="summary-card">
+            <div class="summary-label">Nama Pengguna</div>
+            <div class="summary-value" id="dashUserName">-</div>
+          </div>
+          <div class="summary-card">
+            <div class="summary-label">Email Akun</div>
+            <div class="summary-value" id="dashUserEmail">-</div>
+          </div>
+          <div class="summary-card">
+            <div class="summary-label">Ringkasan Status Akun</div>
+            <div class="summary-value" id="dashAccountSummary">Terautentikasi</div>
+          </div>
+        </div>
+
+        <h2 style="font-size:1.2rem; margin-bottom:16px; color:var(--navy);">Status Produk Anda</h2>
+        <div class="products-grid" style="margin-bottom:32px;">
+          <div class="product-card">
+            <div>
+              <div class="access-card-top">
+                <div>
+                  <span class="product-tag">Produk Mandiri</span>
+                  <h3>TACTIQ CERMAT</h3>
+                </div>
+                <span id="cermatStatusBadge" class="status-badge status-inactive">Tidak Aktif</span>
+              </div>
+              <p>Latihan tes kecermatan digital untuk persiapan seleksi POLRI.</p>
+              <div class="access-meta">
+                <div class="access-meta-row"><span>Status Akses</span><strong id="cermatAccessText">Belum Aktif</strong></div>
+                <div class="access-meta-row"><span>Masa Berlaku</span><strong id="cermatExpiryText">-</strong></div>
+              </div>
+            </div>
+            <div class="product-card-footer">
+              <button id="cermatActionBtn" class="btn btn-navy btn-sm" onclick="navigate('product-cermat')">Lihat Informasi Produk</button>
+              <button class="btn btn-outline btn-sm" onclick="navigate('history')">Riwayat Latihan</button>
+            </div>
+          </div>
+
+          <div class="product-card">
+            <div>
+              <div class="access-card-top">
+                <div>
+                  <span class="product-tag">Produk Mandiri</span>
+                  <h3>TACTIQ KORAN</h3>
+                </div>
+                <span id="koranStatusBadge" class="status-badge status-inactive">Tidak Aktif</span>
+              </div>
+              <p>Latihan tes koran atau hitung cepat digital.</p>
+              <div class="access-meta">
+                <div class="access-meta-row"><span>Status Akses</span><strong id="koranAccessText">Belum Aktif</strong></div>
+                <div class="access-meta-row"><span>Masa Berlaku</span><strong id="koranExpiryText">-</strong></div>
+              </div>
+            </div>
+            <div class="product-card-footer">
+              <button id="koranActionBtn" class="btn btn-navy btn-sm" onclick="navigate('product-koran')">Lihat Informasi Produk</button>
+              <button class="btn btn-outline btn-sm" onclick="navigate('history')">Riwayat Latihan</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="table-card">
+          <div style="padding:18px 22px; border-bottom:1px solid var(--cream); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+            <strong style="color:var(--navy);">Riwayat Latihan Terbaru</strong>
+            <button class="btn btn-outline btn-sm" onclick="navigate('history')">Lihat Semua</button>
+          </div>
+          <div id="dashHistoryContainer">
+            <div class="empty-state">
+              <div class="empty-icon">0</div>
+              <h3>Belum Ada Riwayat Latihan</h3>
+              <p>Data hasil latihan akan tampil otomatis setelah modul tes terintegrasi dan Anda menyelesaikan sesi latihan.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 4. PRODUK: TACTIQ CERMAT ================= -->
+    <section id="view-product-cermat" class="view-section">
+      <div class="page-header-band">
+        <div class="container">
+          <h1>TACTIQ CERMAT</h1>
+          <p>Produk latihan tes kecermatan digital untuk persiapan seleksi POLRI (dijual terpisah).</p>
+        </div>
+      </div>
+      <div class="container product-detail-wrap">
+        <button class="back-link" onclick="navigate(currentUser ? 'dashboard' : 'landing')">&larr; Kembali</button>
+        <div class="detail-layout">
+          <div class="detail-card">
+            <span class="product-tag">Akses Mandiri</span>
+            <h2 style="margin-bottom:10px; color:var(--navy);">Deskripsi Produk</h2>
+            <p style="font-size:0.94rem; color:var(--text-muted); margin-bottom:20px;">
+              <strong>TACTIQ CERMAT</strong> dirancang khusus untuk latihan tes kecermatan digital persiapan seleksi POLRI.
+              Pembelian dan aktivasi produk ini berlaku mandiri dan <strong>tidak memberikan akses silang</strong> ke TACTIQ KORAN.
+            </p>
+            <h3 style="font-size:1rem; color:var(--navy); margin-bottom:8px;">Pilih Masa Akses</h3>
+            <div id="plans-cermat" class="plan-list"></div>
+            <button class="btn btn-navy btn-full" onclick="openCheckoutNotice('TACTIQ CERMAT')">Lanjutkan ke Informasi Aktivasi</button>
+          </div>
+
+          <div class="detail-card">
+            <h3 style="font-size:1.05rem; color:var(--navy); margin-bottom:12px;">Status Akses Anda</h3>
+            <div class="access-meta" style="margin-top:0;">
+              <div class="access-meta-row"><span>Produk</span><strong>TACTIQ CERMAT</strong></div>
+              <div class="access-meta-row"><span>Status</span><strong id="detailCermatStatus">Memerlukan Login</strong></div>
+              <div class="access-meta-row"><span>Berlaku Hingga</span><strong id="detailCermatExpiry">-</strong></div>
+            </div>
+            <p style="font-size:0.84rem; color:var(--text-muted); margin-bottom:16px;">
+              Harga resmi belum ditentukan dan akan ditampilkan otomatis dari tabel <code>product_plans</code> setelah konfigurasi harga ditetapkan.
+            </p>
+            <button class="btn btn-outline btn-full" onclick="navigate(currentUser ? 'dashboard' : 'login')" id="detailCermatBtn">
+              Masuk untuk Memeriksa Akses
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 5. PRODUK: TACTIQ KORAN ================= -->
+    <section id="view-product-koran" class="view-section">
+      <div class="page-header-band">
+        <div class="container">
+          <h1>TACTIQ KORAN</h1>
+          <p>Produk latihan tes koran atau hitung cepat digital (dijual terpisah).</p>
+        </div>
+      </div>
+      <div class="container product-detail-wrap">
+        <button class="back-link" onclick="navigate(currentUser ? 'dashboard' : 'landing')">&larr; Kembali</button>
+        <div class="detail-layout">
+          <div class="detail-card">
+            <span class="product-tag">Akses Mandiri</span>
+            <h2 style="margin-bottom:10px; color:var(--navy);">Deskripsi Produk</h2>
+            <p style="font-size:0.94rem; color:var(--text-muted); margin-bottom:20px;">
+              <strong>TACTIQ KORAN</strong> dirancang khusus untuk latihan tes koran atau hitung cepat digital.
+              Pembelian dan aktivasi produk ini berlaku mandiri dan <strong>tidak memberikan akses silang</strong> ke TACTIQ CERMAT.
+            </p>
+            <h3 style="font-size:1rem; color:var(--navy); margin-bottom:8px;">Pilih Masa Akses</h3>
+            <div id="plans-koran" class="plan-list"></div>
+            <button class="btn btn-navy btn-full" onclick="openCheckoutNotice('TACTIQ KORAN')">Lanjutkan ke Informasi Aktivasi</button>
+          </div>
+
+          <div class="detail-card">
+            <h3 style="font-size:1.05rem; color:var(--navy); margin-bottom:12px;">Status Akses Anda</h3>
+            <div class="access-meta" style="margin-top:0;">
+              <div class="access-meta-row"><span>Produk</span><strong>TACTIQ KORAN</strong></div>
+              <div class="access-meta-row"><span>Status</span><strong id="detailKoranStatus">Memerlukan Login</strong></div>
+              <div class="access-meta-row"><span>Berlaku Hingga</span><strong id="detailKoranExpiry">-</strong></div>
+            </div>
+            <p style="font-size:0.84rem; color:var(--text-muted); margin-bottom:16px;">
+              Harga resmi belum ditentukan dan akan ditampilkan otomatis dari tabel <code>product_plans</code> setelah konfigurasi harga ditetapkan.
+            </p>
+            <button class="btn btn-outline btn-full" onclick="navigate(currentUser ? 'dashboard' : 'login')" id="detailKoranBtn">
+              Masuk untuk Memeriksa Akses
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 6. RIWAYAT LATIHAN ================= -->
+    <section id="view-history" class="view-section">
+      <div class="page-header-band">
+        <div class="container page-header-flex">
+          <div>
+            <h1>Riwayat Latihan</h1>
+            <p>Pantau catatan skor, kecepatan, akurasi, dan perkembangan latihan Anda.</p>
+          </div>
+          <button class="btn btn-blush btn-sm" onclick="navigate('dashboard')">Kembali ke Dashboard</button>
+        </div>
+      </div>
+      <div class="container dashboard-body">
+        <div class="table-card">
+          <div class="table-responsive">
+            <table>
+              <thead>
+                <tr>
+                  <th>Tanggal &amp; Waktu</th>
+                  <th>Jenis Latihan</th>
+                  <th>Skor</th>
+                  <th>Benar / Salah</th>
+                  <th>Kecepatan</th>
+                  <th>Akurasi</th>
+                  <th>Perkembangan</th>
+                </tr>
+              </thead>
+              <tbody id="historyTableBody"></tbody>
+            </table>
+          </div>
+          <div id="historyEmptyState" class="empty-state">
+            <div class="empty-icon">TQ</div>
+            <h3>Belum Ada Data Riwayat Latihan</h3>
+            <p>
+              Sistem tidak menampilkan data contoh palsu. Setelah Anda memiliki akses aktif dan menyelesaikan sesi latihan pada modul yang terintegrasi, seluruh hasil akan dicatat di sini.
+            </p>
+            <button class="btn btn-navy btn-sm" onclick="navigate('dashboard')">Kembali ke Dashboard</button>
+          </div>
+        </div>
+      </div>
     </section>
   </main>
 
+  <!-- ================= FOOTER ================= -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <div style="color:#FAF4EC;">
+          <svg width="58" height="32" aria-hidden="true"><use href="#tq-mark"></use></svg>
+        </div>
+        <span class="footer-divider"></span>
+        <span class="footer-prc">by Persona Research &amp; Consulting</span>
+      </div>
+      <div class="footer-notes">
+        <span>Kompatibel di Android, iPhone, Tablet &amp; Desktop</span>
+        <span>&bull;</span>
+        <span>TACTIQ CERMAT &amp; TACTIQ KORAN dikelola terpisah</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ================= MODAL INFO AKTIVASI ================= -->
+  <div class="modal-backdrop" id="infoModal" onclick="if(event.target===this) closeModal()">
+    <div class="modal-box">
+      <h3 id="modalTitle">Informasi Aktivasi</h3>
+      <p id="modalBody"></p>
+      <div style="display:flex; justify-content:flex-end; gap:10px;">
+        <button class="btn btn-outline btn-sm" onclick="closeModal()">Tutup</button>
+        <button class="btn btn-navy btn-sm" id="modalActionBtn" style="display:none;" onclick="closeModal(); navigate('login');">Login Sekarang</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= SCRIPT & SUPABASE ================= -->
   <script>
     const SUPABASE_URL = "https://tuxhfenumdunrkuykbik.supabase.co";
-    const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_Ik4wSXCKR_aISkAy7W1pTw_b6-m3iXe";
-    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+    const SUPABASE_ANON_KEY = "MASUKKAN_PUBLISHABLE_KEY_DARI_INDEX_HTML_LAMA";
 
-    const authView = document.getElementById("authView");
-    const dashboardView = document.getElementById("dashboardView");
-    const loginTab = document.getElementById("loginTab");
-    const signupTab = document.getElementById("signupTab");
-    const nameField = document.getElementById("nameField");
-    const formTitle = document.getElementById("formTitle");
-    const formSubtitle = document.getElementById("formSubtitle");
-    const submitButton = document.getElementById("submitButton");
-    const formMessage = document.getElementById("formMessage");
-    const authForm = document.getElementById("authForm");
-    let mode = "login";
+    const isKeyConfigured =
+      SUPABASE_ANON_KEY &&
+      SUPABASE_ANON_KEY !== "MASUKKAN_PUBLISHABLE_KEY_DARI_INDEX_HTML_LAMA" &&
+      !SUPABASE_ANON_KEY.toLowerCase().includes("service_role");
 
-    function showMessage(message, isError = false) {
-      formMessage.textContent = message;
-      formMessage.className = "message show" + (isError ? " error" : "");
-    }
-    function clearMessage() {
-      formMessage.textContent = "";
-      formMessage.className = "message";
-    }
-    function setMode(nextMode) {
-      mode = nextMode;
-      clearMessage();
-      const signup = mode === "signup";
-      loginTab.classList.toggle("active", !signup);
-      signupTab.classList.toggle("active", signup);
-      nameField.classList.toggle("hidden", !signup);
-      document.getElementById("fullName").required = signup;
-      formTitle.textContent = signup ? "Buat akun TACTIQ" : "Selamat datang";
-      formSubtitle.textContent = signup ? "Daftarkan akun untuk mulai menggunakan platform." : "Masuk untuk melanjutkan latihan Anda.";
-      submitButton.textContent = signup ? "Buat akun" : "Masuk ke TACTIQ";
-      document.getElementById("password").autocomplete = signup ? "new-password" : "current-password";
-    }
-    loginTab.addEventListener("click", () => setMode("login"));
-    signupTab.addEventListener("click", () => setMode("signup"));
+    const supabaseClient = isKeyConfigured
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+          auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+        })
+      : null;
 
-    authForm.addEventListener("submit", async (event) => {
-      event.preventDefault();
-      clearMessage();
-      const email = document.getElementById("email").value.trim();
-      const password = document.getElementById("password").value;
-      submitButton.disabled = true;
-      submitButton.textContent = mode === "signup" ? "MEMBUAT AKUN..." : "MEMERIKSA...";
+    const TABLES = {
+      profiles: "profiles",
+      products: "products",
+      product_plans: "product_plans",
+      orders: "orders",
+      user_entitlements: "user_entitlements",
+      payment_events: "payment_events"
+    };
+
+    const DEFAULT_DURATIONS = [
+      { days: 7, label: "7 Hari", desc: "Akses singkat" },
+      { days: 30, label: "30 Hari", desc: "Akses reguler" },
+      { days: 90, label: "90 Hari", desc: "Akses intensif" },
+      { days: 365, label: "365 Hari", desc: "Akses jangka panjang" }
+    ];
+
+    let currentUser = null;
+    let currentProfile = null;
+    let activeProducts = [];
+    let productPlans = [];
+    let userEntitlements = [];
+    let selectedPlanDays = { cermat: 30, koran: 30 };
+
+    function formatDateIndo(dateStr) {
+      if (!dateStr) return "-";
+      const d = new Date(dateStr);
+      if (isNaN(d.getTime())) return "-";
+      return d.toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
+    }
+
+    function showAlert(id, message, type = "info") {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.textContent = message;
+      el.className = `alert-box show alert-${type}`;
+    }
+
+    function hideAlert(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.className = "alert-box";
+      el.textContent = "";
+    }
+
+    function togglePassword(inputId, btn) {
+      const input = document.getElementById(inputId);
+      if (!input) return;
+      if (input.type === "password") { input.type = "text"; btn.textContent = "Tutup"; }
+      else { input.type = "password"; btn.textContent = "Lihat"; }
+    }
+
+    function toggleMobileMenu(force) {
+      const drawer = document.getElementById("mobileDrawer");
+      if (!drawer) return;
+      if (typeof force === "boolean") drawer.classList.toggle("open", force);
+      else drawer.classList.toggle("open");
+    }
+
+    function openModal(title, body, showLoginBtn = false) {
+      document.getElementById("modalTitle").textContent = title;
+      document.getElementById("modalBody").textContent = body;
+      document.getElementById("modalActionBtn").style.display = showLoginBtn ? "inline-flex" : "none";
+      document.getElementById("infoModal").classList.add("open");
+    }
+
+    function closeModal() { document.getElementById("infoModal").classList.remove("open"); }
+
+    function navigate(viewName) {
+      if ((viewName === "dashboard" || viewName === "history") && !currentUser) {
+        viewName = "login";
+        showAlert("loginAlert", "Silakan login terlebih dahulu untuk membuka halaman tersebut.", "warn");
+      }
+      document.querySelectorAll(".view-section").forEach((s) => s.classList.remove("active"));
+      const target = document.getElementById(`view-${viewName}`);
+      if (target) target.classList.add("active");
+      document.querySelectorAll(".nav-btn[data-nav]").forEach((btn) => {
+        btn.classList.toggle("active", btn.getAttribute("data-nav") === viewName);
+      });
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function updateAuthVisibility() {
+      const isLoggedIn = Boolean(currentUser);
+      document.querySelectorAll(".auth-only").forEach((el) => { el.style.display = isLoggedIn ? "" : "none"; });
+      document.querySelectorAll(".guest-only").forEach((el) => { el.style.display = isLoggedIn ? "none" : ""; });
+    }
+
+    function getProductMatch(productType) {
+      const keyword = productType === "cermat" ? "cermat" : "koran";
+      return activeProducts.find((p) => {
+        const hay = `${p.code || ""} ${p.slug || ""} ${p.name || ""} ${p.title || ""}`.toLowerCase();
+        return hay.includes(keyword);
+      }) || null;
+    }
+
+    function getActiveEntitlement(productType) {
+      if (!currentUser || !userEntitlements.length) return null;
+      const now = new Date();
+      const matchedProduct = getProductMatch(productType);
+      const keyword = productType === "cermat" ? "cermat" : "koran";
+
+      const valid = userEntitlements.filter((ent) => {
+        const statusStr = String(ent.status || "").toLowerCase();
+        const isActiveFlag = ent.is_active !== false && statusStr !== "revoked" && statusStr !== "inactive" && statusStr !== "expired";
+        const expiryRaw = ent.expires_at || ent.expired_at || ent.end_date || ent.valid_until;
+        const expiryDate = expiryRaw ? new Date(expiryRaw) : null;
+        const notExpired = !expiryDate || expiryDate.getTime() > now.getTime();
+        const entText = `${ent.product_code || ""} ${ent.product_slug || ""} ${ent.product_name || ""}`.toLowerCase();
+        const matchesProductId = matchedProduct && ent.product_id && String(ent.product_id) === String(matchedProduct.id);
+        const matchesKeyword = entText.includes(keyword);
+        return isActiveFlag && notExpired && (matchesProductId || matchesKeyword);
+      });
+
+      if (!valid.length) return null;
+      valid.sort((a, b) => new Date(b.expires_at || b.expired_at || b.end_date || b.valid_until || 0) - new Date(a.expires_at || a.expired_at || a.end_date || a.valid_until || 0));
+      return valid[0];
+    }
+
+    function renderPlanOptions(productType) {
+      const container = document.getElementById(`plans-${productType}`);
+      if (!container) return;
+      const matchedProduct = getProductMatch(productType);
+      const dbPlans = matchedProduct ? productPlans.filter((pl) => String(pl.product_id) === String(matchedProduct.id)) : [];
+
+      const items = DEFAULT_DURATIONS.map((def) => {
+        const found = dbPlans.find((p) => Number(p.duration_days || p.days) === def.days);
+        const priceLabel = found && found.price != null && Number(found.price) > 0
+          ? "Rp " + Number(found.price).toLocaleString("id-ID")
+          : "Belum ditentukan";
+        return { days: def.days, label: def.label, desc: (found && found.name) || def.desc, priceLabel };
+      });
+
+      container.innerHTML = items.map((item) => {
+        const isSelected = selectedPlanDays[productType] === item.days;
+        return `
+          <div class="plan-option ${isSelected ? "selected" : ""}" onclick="selectPlan('${productType}', ${item.days})">
+            <div class="plan-left">
+              <div class="plan-radio"></div>
+              <div>
+                <div class="plan-duration">${item.label}</div>
+                <div class="plan-desc">${item.desc}</div>
+              </div>
+            </div>
+            <div class="plan-price">${item.priceLabel}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function selectPlan(productType, days) {
+      selectedPlanDays[productType] = days;
+      renderPlanOptions(productType);
+    }
+
+    function renderAccessUI() {
+      const cermatEnt = getActiveEntitlement("cermat");
+      const koranEnt = getActiveEntitlement("koran");
+
+      const cBadge = document.getElementById("cermatStatusBadge");
+      const cText = document.getElementById("cermatAccessText");
+      const cExp = document.getElementById("cermatExpiryText");
+      const cBtn = document.getElementById("cermatActionBtn");
+
+      if (cermatEnt) {
+        cBadge.textContent = "Aktif"; cBadge.className = "status-badge status-active";
+        cText.textContent = "Aktif";
+        cExp.textContent = formatDateIndo(cermatEnt.expires_at || cermatEnt.expired_at || cermatEnt.end_date || cermatEnt.valid_until);
+        cBtn.textContent = "Buka Informasi Produk";
+      } else {
+        cBadge.textContent = "Tidak Aktif"; cBadge.className = "status-badge status-inactive";
+        cText.textContent = "Belum Aktif"; cExp.textContent = "-"; cBtn.textContent = "Lihat Informasi Produk";
+      }
+
+      const kBadge = document.getElementById("koranStatusBadge");
+      const kText = document.getElementById("koranAccessText");
+      const kExp = document.getElementById("koranExpiryText");
+      const kBtn = document.getElementById("koranActionBtn");
+
+      if (koranEnt) {
+        kBadge.textContent = "Aktif"; kBadge.className = "status-badge status-active";
+        kText.textContent = "Aktif";
+        kExp.textContent = formatDateIndo(koranEnt.expires_at || koranEnt.expired_at || koranEnt.end_date || koranEnt.valid_until);
+        kBtn.textContent = "Buka Informasi Produk";
+      } else {
+        kBadge.textContent = "Tidak Aktif"; kBadge.className = "status-badge status-inactive";
+        kText.textContent = "Belum Aktif"; kExp.textContent = "-"; kBtn.textContent = "Lihat Informasi Produk";
+      }
+
+      const dCStatus = document.getElementById("detailCermatStatus");
+      const dCExp = document.getElementById("detailCermatExpiry");
+      const dCBtn = document.getElementById("detailCermatBtn");
+      const dKStatus = document.getElementById("detailKoranStatus");
+      const dKExp = document.getElementById("detailKoranExpiry");
+      const dKBtn = document.getElementById("detailKoranBtn");
+
+      if (!currentUser) {
+        dCStatus.textContent = "Memerlukan Login"; dCExp.textContent = "-"; dCBtn.textContent = "Masuk untuk Memeriksa Akses";
+        dKStatus.textContent = "Memerlukan Login"; dKExp.textContent = "-"; dKBtn.textContent = "Masuk untuk Memeriksa Akses";
+      } else {
+        dCStatus.textContent = cermatEnt ? "Aktif" : "Belum Aktif";
+        dCExp.textContent = cermatEnt ? formatDateIndo(cermatEnt.expires_at || cermatEnt.expired_at || cermatEnt.end_date || cermatEnt.valid_until) : "-";
+        dCBtn.textContent = "Kembali ke Dashboard";
+
+        dKStatus.textContent = koranEnt ? "Aktif" : "Belum Aktif";
+        dKExp.textContent = koranEnt ? formatDateIndo(koranEnt.expires_at || koranEnt.expired_at || koranEnt.end_date || koranEnt.valid_until) : "-";
+        dKBtn.textContent = "Kembali ke Dashboard";
+      }
+
+      renderPlanOptions("cermat");
+      renderPlanOptions("koran");
+    }
+
+    function openCheckoutNotice(productName) {
+      const key = productName.includes("CERMAT") ? "cermat" : "koran";
+      const days = selectedPlanDays[key];
+      if (!currentUser) {
+        openModal("Login Diperlukan", `Untuk melanjutkan pemilihan paket ${productName} (${days} hari), silakan login atau registrasi akun TACTIQ terlebih dahulu.`, true);
+        return;
+      }
+      openModal(`Aktivasi ${productName} (${days} Hari)`, "Harga dan backend pembayaran otomatis belum dikonfigurasi pada tahap ini. Pilihan masa akses Anda telah disiapkan dan akan terhubung ke tabel orders serta payment_events setelah konfigurasi harga dan payment gateway diaktifkan.", false);
+    }
+
+    async function loadPublicCatalog() {
+      if (!supabaseClient) return;
       try {
-        if (mode === "signup") {
-          const fullName = document.getElementById("fullName").value.trim();
-          const { data, error } = await supabaseClient.auth.signUp({
-            email,
-            password,
-            options: {
-              data: { full_name: fullName },
-              emailRedirectTo: window.location.origin
-            }
-          });
-          if (error) throw error;
-          if (data.session) {
-            await showDashboard(data.session.user);
-          } else {
-            showMessage("Pendaftaran berhasil. Silakan cek email untuk konfirmasi akun sebelum masuk.");
-          }
-        } else {
-          const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
-          if (error) throw error;
-          await showDashboard(data.user);
+        const [{ data: prodData }, { data: planData }] = await Promise.all([
+          supabaseClient.from(TABLES.products).select("*"),
+          supabaseClient.from(TABLES.product_plans).select("*")
+        ]);
+        if (Array.isArray(prodData)) activeProducts = prodData;
+        if (Array.isArray(planData)) productPlans = planData;
+      } catch (err) { console.warn("Catalog load warning:", err); }
+      renderAccessUI();
+    }
+
+    async function refreshUserData() {
+      if (!supabaseClient || !currentUser) return;
+      hideAlert("dashAlert");
+      const displayNameFallback = (currentUser.user_metadata && (currentUser.user_metadata.full_name || currentUser.user_metadata.name)) || currentUser.email;
+      document.getElementById("dashUserEmail").textContent = currentUser.email || "-";
+      document.getElementById("dashUserName").textContent = displayNameFallback;
+      document.getElementById("dashGreeting").textContent = `Selamat datang, ${displayNameFallback}.`;
+
+      try {
+        const [{ data: profileData }, { data: entData }] = await Promise.all([
+          supabaseClient.from(TABLES.profiles).select("*").eq("id", currentUser.id).maybeSingle(),
+          supabaseClient.from(TABLES.user_entitlements).select("*").eq("user_id", currentUser.id)
+        ]);
+        currentProfile = profileData || null;
+        if (currentProfile && (currentProfile.full_name || currentProfile.name)) {
+          const finalName = currentProfile.full_name || currentProfile.name;
+          document.getElementById("dashUserName").textContent = finalName;
+          document.getElementById("dashGreeting").textContent = `Selamat datang, ${finalName}.`;
         }
-      } catch (error) {
-        showMessage(error.message || "Terjadi kendala. Silakan coba kembali.", true);
+        userEntitlements = Array.isArray(entData) ? entData : [];
+      } catch (err) {
+        showAlert("dashAlert", "Sebagian data akun belum dapat dimuat dari server. Periksa koneksi Anda.", "warn");
+      }
+      renderAccessUI();
+    }
+
+    async function handleRegister(event) {
+      event.preventDefault();
+      hideAlert("registerAlert");
+      if (!supabaseClient) return showAlert("registerAlert", "Konfigurasi SUPABASE_ANON_KEY belum diisi pada file index.html.", "error");
+
+      const fullName = document.getElementById("regFullName").value.trim();
+      const email = document.getElementById("regEmail").value.trim();
+      const password = document.getElementById("regPassword").value;
+      const confirmPassword = document.getElementById("regConfirmPassword").value;
+      const btn = document.getElementById("registerSubmitBtn");
+
+      if (password !== confirmPassword) return showAlert("registerAlert", "Konfirmasi password tidak cocok dengan password.", "error");
+
+      btn.disabled = true; btn.textContent = "Memproses...";
+      try {
+        const { data, error } = await supabaseClient.auth.signUp({ email, password, options: { data: { full_name: fullName } } });
+        if (error) return showAlert("registerAlert", error.message || "Registrasi gagal. Silakan periksa kembali data Anda.", "error");
+        if (data.session && data.user) {
+          currentUser = data.user; updateAuthVisibility(); await refreshUserData(); navigate("dashboard");
+        } else {
+          showAlert("registerAlert", "Pendaftaran berhasil. Silakan periksa email Anda untuk melakukan konfirmasi sebelum login.", "info");
+          document.getElementById("registerForm").reset();
+        }
+      } catch (err) {
+        showAlert("registerAlert", "Terjadi kesalahan jaringan saat mendaftar.", "error");
       } finally {
-        submitButton.disabled = false;
-        submitButton.textContent = mode === "signup" ? "Buat akun" : "Masuk ke TACTIQ";
+        btn.disabled = false; btn.textContent = "Buat Akun";
       }
-    });
-
-    async function showDashboard(user) {
-      authView.classList.add("hidden");
-      dashboardView.classList.remove("hidden");
-      const displayName = user.user_metadata?.full_name || user.email?.split("@")[0] || "Member";
-      document.getElementById("welcomeTitle").textContent = "Halo, " + displayName;
-      document.getElementById("welcomeEmail").textContent = user.email || "";
-      await loadEntitlements(user.id);
     }
 
-    async function loadEntitlements(userId) {
-      const cermat = document.getElementById("cermatStatus");
-      const koran = document.getElementById("koranStatus");
-      cermat.textContent = "Memeriksa status akses...";
-      koran.textContent = "Memeriksa status akses...";
-      const { data, error } = await supabaseClient
-        .from("user_entitlements")
-        .select("status, starts_at, ends_at, products(slug)")
-        .eq("user_id", userId)
-        .eq("status", "active")
-        .gt("ends_at", new Date().toISOString());
-      if (error) {
-        cermat.textContent = "Status akses belum dapat dimuat.";
-        koran.textContent = "Status akses belum dapat dimuat.";
-        return;
+    async function handleLogin(event) {
+      event.preventDefault();
+      hideAlert("loginAlert");
+      if (!supabaseClient) return showAlert("loginAlert", "Konfigurasi SUPABASE_ANON_KEY belum diisi pada file index.html.", "error");
+
+      const email = document.getElementById("loginEmail").value.trim();
+      const password = document.getElementById("loginPassword").value;
+      const btn = document.getElementById("loginSubmitBtn");
+
+      btn.disabled = true; btn.textContent = "Memeriksa...";
+      try {
+        const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+        if (error) return showAlert("loginAlert", error.message || "Email atau password tidak sesuai.", "error");
+        currentUser = data.user; updateAuthVisibility(); await refreshUserData(); navigate("dashboard");
+      } catch (err) {
+        showAlert("loginAlert", "Terjadi kesalahan jaringan saat login.", "error");
+      } finally {
+        btn.disabled = false; btn.textContent = "Masuk";
       }
-      const active = (data || []).filter(item => !item.starts_at || new Date(item.starts_at) <= new Date());
-      const hasAccess = slug => active.some(item => item.products?.slug === slug);
-      cermat.textContent = hasAccess("cermat") ? "Akses aktif" : "Belum ada akses aktif";
-      koran.textContent = hasAccess("koran") ? "Akses aktif" : "Belum ada akses aktif";
-      cermat.classList.toggle("access", hasAccess("cermat"));
-      koran.classList.toggle("access", hasAccess("koran"));
     }
 
-    document.getElementById("logoutButton").addEventListener("click", async () => {
-      const { error } = await supabaseClient.auth.signOut();
-      if (error) {
-        alert(error.message);
-        return;
-      }
-      dashboardView.classList.add("hidden");
-      authView.classList.remove("hidden");
-      authForm.reset();
-      setMode("login");
-    });
+    async function handleLogout() {
+      if (supabaseClient) await supabaseClient.auth.signOut();
+      currentUser = null; currentProfile = null; userEntitlements = [];
+      updateAuthVisibility(); renderAccessUI(); navigate("landing");
+    }
 
-    supabaseClient.auth.onAuthStateChange((event, session) => {
-      if (session?.user) showDashboard(session.user);
-      else if (event === "SIGNED_OUT") {
-        dashboardView.classList.add("hidden");
-        authView.classList.remove("hidden");
-      }
-    });
+    async function initApp() {
+      renderPlanOptions("cermat");
+      renderPlanOptions("koran");
+      updateAuthVisibility();
+      if (!supabaseClient) return;
 
-    (async function init() {
-      const { data, error } = await supabaseClient.auth.getSession();
-      if (!error && data.session?.user) await showDashboard(data.session.user);
-    })();
+      const { data: sessionData } = await supabaseClient.auth.getSession();
+      if (sessionData && sessionData.session && sessionData.session.user) {
+        currentUser = sessionData.session.user;
+        updateAuthVisibility();
+        await Promise.all([loadPublicCatalog(), refreshUserData()]);
+      } else {
+        await loadPublicCatalog();
+      }
+
+      supabaseClient.auth.onAuthStateChange(async (_event, session) => {
+        currentUser = session ? session.user : null;
+        updateAuthVisibility();
+        if (currentUser) await refreshUserData();
+        else { currentProfile = null; userEntitlements = []; renderAccessUI(); }
+      });
+    }
+
+    document.addEventListener("DOMContentLoaded", initApp);
   </script>
 </body>
 </html>
