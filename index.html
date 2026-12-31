@@ -877,8 +877,8 @@
 
       <nav class="nav-links" aria-label="Navigasi utama">
         <button class="nav-btn" data-nav="landing" onclick="navigate('landing')">Beranda</button>
-        <button class="nav-btn" data-nav="product-cermat" onclick="navigate('product-cermat')">TACTIQ CERMAT</button>
-        <button class="nav-btn" data-nav="product-koran" onclick="navigate('product-koran')">TACTIQ KORAN</button>
+        <button class="nav-btn" data-nav="product-cermat" onclick="openTraining('cermat')">TACTIQ CERMAT</button>
+        <button class="nav-btn" data-nav="product-koran" onclick="openTraining('koran')">TACTIQ KORAN</button>
         <button class="nav-btn auth-only" style="display:none;" data-nav="dashboard" onclick="navigate('dashboard')">Dashboard</button>
         <button class="nav-btn auth-only" style="display:none;" data-nav="history" onclick="navigate('history')">Riwayat</button>
         <button class="nav-btn nav-btn-outline guest-only" data-nav="login" onclick="navigate('login')">Login</button>
@@ -891,8 +891,8 @@
 
     <div class="mobile-drawer" id="mobileDrawer">
       <button class="nav-btn" onclick="navigate('landing'); toggleMobileMenu(false)">Beranda</button>
-      <button class="nav-btn" onclick="navigate('product-cermat'); toggleMobileMenu(false)">TACTIQ CERMAT</button>
-      <button class="nav-btn" onclick="navigate('product-koran'); toggleMobileMenu(false)">TACTIQ KORAN</button>
+      <button class="nav-btn" onclick="openTraining('cermat'); toggleMobileMenu(false)">TACTIQ CERMAT</button>
+      <button class="nav-btn" onclick="openTraining('koran'); toggleMobileMenu(false)">TACTIQ KORAN</button>
       <button class="nav-btn auth-only" style="display:none;" onclick="navigate('dashboard'); toggleMobileMenu(false)">Dashboard</button>
       <button class="nav-btn auth-only" style="display:none;" onclick="navigate('history'); toggleMobileMenu(false)">Riwayat Latihan</button>
       <button class="nav-btn guest-only" onclick="navigate('login'); toggleMobileMenu(false)">Login</button>
@@ -1123,7 +1123,7 @@
               </div>
             </div>
             <div class="product-card-footer">
-              <button id="cermatActionBtn" class="btn btn-navy btn-sm" onclick="navigate('product-cermat')">Lihat Informasi Produk</button>
+              <button id="cermatActionBtn" class="btn btn-navy btn-sm" onclick="openTraining('cermat')">Lihat Informasi Produk</button>
               <button class="btn btn-outline btn-sm" onclick="navigate('history')">Riwayat Latihan</button>
             </div>
           </div>
@@ -1144,7 +1144,7 @@
               </div>
             </div>
             <div class="product-card-footer">
-              <button id="koranActionBtn" class="btn btn-navy btn-sm" onclick="navigate('product-koran')">Lihat Informasi Produk</button>
+              <button id="koranActionBtn" class="btn btn-navy btn-sm" onclick="openTraining('koran')">Lihat Informasi Produk</button>
               <button class="btn btn-outline btn-sm" onclick="navigate('history')">Riwayat Latihan</button>
             </div>
           </div>
@@ -1417,6 +1417,42 @@
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
+    async function openTraining(productType) {
+      const targetView = productType === "cermat" ? "product-cermat" : "product-koran";
+
+      if (!currentUser) {
+        navigate("login");
+        showAlert("loginAlert", "Silakan login terlebih dahulu untuk memeriksa akses latihan.", "warn");
+        return;
+      }
+
+      if (!supabaseClient) {
+        openModal("Akses Belum Dapat Diperiksa", "Koneksi akun belum tersedia. Silakan muat ulang halaman dan coba kembali.", false);
+        return;
+      }
+
+      try {
+        const { data, error } = await supabaseClient
+          .from(TABLES.user_entitlements)
+          .select("*")
+          .eq("user_id", currentUser.id);
+
+        if (error) throw error;
+        userEntitlements = Array.isArray(data) ? data : [];
+
+        if (!getActiveEntitlement(productType)) {
+          navigate(targetView);
+          openModal("Akses Belum Aktif", "Produk ini belum memiliki masa akses aktif pada akun Anda. Silakan pilih paket terlebih dahulu.", false);
+          return;
+        }
+
+        // Satu halaman menu untuk memilih modul CERMAT atau KORAN.
+        window.location.href = "/platform/";
+      } catch (err) {
+        openModal("Pemeriksaan Akses Gagal", "Status akses belum dapat diverifikasi dari server. Periksa koneksi internet lalu coba kembali.", false);
+      }
+    }
+
     function updateAuthVisibility() {
       const isLoggedIn = Boolean(currentUser);
       document.querySelectorAll(".auth-only").forEach((el) => { el.style.display = isLoggedIn ? "" : "none"; });
@@ -1503,7 +1539,7 @@
         cBadge.textContent = "Aktif"; cBadge.className = "status-badge status-active";
         cText.textContent = "Aktif";
         cExp.textContent = formatDateIndo(cermatEnt.ends_at || cermatEnt.expires_at || cermatEnt.expired_at || cermatEnt.end_date || cermatEnt.valid_until);
-        cBtn.textContent = "Buka Informasi Produk";
+        cBtn.textContent = "Buka Latihan";
       } else {
         cBadge.textContent = "Tidak Aktif"; cBadge.className = "status-badge status-inactive";
         cText.textContent = "Belum Aktif"; cExp.textContent = "-"; cBtn.textContent = "Lihat Informasi Produk";
@@ -1518,7 +1554,7 @@
         kBadge.textContent = "Aktif"; kBadge.className = "status-badge status-active";
         kText.textContent = "Aktif";
         kExp.textContent = formatDateIndo(koranEnt.ends_at || koranEnt.expires_at || koranEnt.expired_at || koranEnt.end_date || koranEnt.valid_until);
-        kBtn.textContent = "Buka Informasi Produk";
+        kBtn.textContent = "Buka Latihan";
       } else {
         kBadge.textContent = "Tidak Aktif"; kBadge.className = "status-badge status-inactive";
         kText.textContent = "Belum Aktif"; kExp.textContent = "-"; kBtn.textContent = "Lihat Informasi Produk";
