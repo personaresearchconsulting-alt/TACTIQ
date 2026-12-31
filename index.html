@@ -1742,6 +1742,58 @@
       }
     }
 
+    let tactiqSessionHeartbeat = null;
+    let tactiqSessionHeartbeatBusy = false;
+
+    async function requestTactiqSession(action) {
+      if (!supabaseClient) return { allowed: false, error: "Koneksi akun tidak tersedia." };
+      const { data: sessionData } = await supabaseClient.auth.getSession();
+      const session = sessionData && sessionData.session;
+      if (!session) return { allowed: false, error: "Silakan login kembali." };
+      try {
+        const response = await fetch(SUPABASE_URL + "/functions/v1/claim-session", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "apikey": SUPABASE_ANON_KEY,
+            "Authorization": "Bearer " + session.access_token
+          },
+          body: JSON.stringify({ action }),
+          cache: "no-store"
+        });
+        const result = await response.json().catch(() => ({}));
+        return { ...result, allowed: response.ok && result.allowed === true, status: response.status };
+      } catch (_) {
+        return { allowed: false, error: "Tidak dapat memeriksa sesi. Periksa koneksi internet lalu coba kembali." };
+      }
+    }
+
+    function startTactiqSessionHeartbeat() {
+      stopTactiqSessionHeartbeat();
+      tactiqSessionHeartbeat = setInterval(async () => {
+        if (tactiqSessionHeartbeatBusy) return;
+        tactiqSessionHeartbeatBusy = true;
+        try {
+          const result = await requestTactiqSession("heartbeat");
+          if (result.code === "SESSION_ACTIVE_ELSEWHERE") {
+            stopTactiqSessionHeartbeat();
+            await supabaseClient.auth.signOut({ scope: "local" });
+            currentUser = null; currentProfile = null; userEntitlements = [];
+            updateAuthVisibility();
+            navigate("login");
+            showAlert("loginAlert", result.error || "Sesi ini tidak lagi aktif. Satu akun hanya dapat digunakan pada satu perangkat atau browser dalam satu waktu.", "error");
+          }
+        } finally {
+          tactiqSessionHeartbeatBusy = false;
+        }
+      }, 25000);
+    }
+
+    function stopTactiqSessionHeartbeat() {
+      if (tactiqSessionHeartbeat) clearInterval(tactiqSessionHeartbeat);
+      tactiqSessionHeartbeat = null;
+    }
+
     async function handleLogin(event) {
       event.preventDefault();
       hideAlert("loginAlert");
@@ -1755,7 +1807,14 @@
       try {
         const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
         if (error) return showAlert("loginAlert", error.message || "Email atau password tidak sesuai.", "error");
-        currentUser = data.user; updateAuthVisibility(); await refreshUserData(); navigate("dashboard");
+        const sessionCheck = await requestTactiqSession("claim");
+        if (!sessionCheck.allowed) {
+          await supabaseClient.auth.signOut({ scope: "local" });
+          currentUser = null; currentProfile = null; userEntitlements = [];
+          updateAuthVisibility();
+          return showAlert("loginAlert", sessionCheck.error || "Akun TACTIQ sedang aktif di perangkat atau browser lain. Satu akun hanya dapat digunakan pada satu tempat dalam satu waktu.", "error");
+        }
+        currentUser = data.user; updateAuthVisibility(); startTactiqSessionHeartbeat(); await refreshUserData(); navigate("dashboard");
       } catch (err) {
         showAlert("loginAlert", "Terjadi kesalahan jaringan saat login.", "error");
       } finally {
@@ -1764,7 +1823,9 @@
     }
 
     async function handleLogout() {
-      if (supabaseClient) await supabaseClient.auth.signOut();
+      stopTactiqSessionHeartbeat();
+      await requestTactiqSession("release");
+      if (supabaseClient) await supabaseClient.auth.signOut({ scope: "local" });
       currentUser = null; currentProfile = null; userEntitlements = [];
       updateAuthVisibility(); renderAccessUI(); navigate("landing");
     }
@@ -1777,9 +1838,20 @@
 
       const { data: sessionData } = await supabaseClient.auth.getSession();
       if (sessionData && sessionData.session && sessionData.session.user) {
-        currentUser = sessionData.session.user;
-        updateAuthVisibility();
-        await Promise.all([loadPublicCatalog(), refreshUserData()]);
+        const sessionCheck = await requestTactiqSession("claim");
+        if (sessionCheck.allowed) {
+          currentUser = sessionData.session.user;
+          updateAuthVisibility();
+          startTactiqSessionHeartbeat();
+          await Promise.all([loadPublicCatalog(), refreshUserData()]);
+        } else {
+          await supabaseClient.auth.signOut({ scope: "local" });
+          currentUser = null;
+          updateAuthVisibility();
+          await loadPublicCatalog();
+          navigate("login");
+          showAlert("loginAlert", sessionCheck.error || "Akun TACTIQ sedang aktif di perangkat atau browser lain. Satu akun hanya dapat digunakan pada satu tempat dalam satu waktu.", "error");
+        }
       } else {
         await loadPublicCatalog();
       }
