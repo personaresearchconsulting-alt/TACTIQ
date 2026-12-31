@@ -1186,7 +1186,6 @@
             </p>
             <h3 style="font-size:1rem; color:var(--navy); margin-bottom:8px;">Pilih Masa Akses</h3>
             <div id="plans-cermat" class="plan-list"></div>
-             <div class="alert-box show alert-info" style="margin:0 0 16px;">Informasi Pembayaran QRIS: Saat melakukan pembayaran, nama penerima yang muncul pada aplikasi pembayaran Anda adalah <strong>KASERA</strong>. KASERA merupakan nama yang tampil pada kanal pembayaran Fintar untuk transaksi TACTIQ. Pastikan nominal pembayaran sesuai sebelum melanjutkan.</div>
              <button id="buyCermatBtn" class="btn btn-navy btn-full" onclick="startCheckout('cermat')">Lanjutkan ke Pembayaran</button>
           </div>
 
@@ -1228,7 +1227,6 @@
             </p>
             <h3 style="font-size:1rem; color:var(--navy); margin-bottom:8px;">Pilih Masa Akses</h3>
             <div id="plans-koran" class="plan-list"></div>
-             <div class="alert-box show alert-info" style="margin:0 0 16px;">Informasi Pembayaran QRIS: Saat melakukan pembayaran, nama penerima yang muncul pada aplikasi pembayaran Anda adalah <strong>KASERA</strong>. KASERA merupakan nama yang tampil pada kanal pembayaran Fintar untuk transaksi TACTIQ. Pastikan nominal pembayaran sesuai sebelum melanjutkan.</div>
              <button id="buyKoranBtn" class="btn btn-navy btn-full" onclick="startCheckout('koran')">Lanjutkan ke Pembayaran</button>
           </div>
 
@@ -1309,6 +1307,18 @@
       </div>
     </div>
   </footer>
+
+  <!-- ================= MODAL INFORMASI PEMBAYARAN QRIS ================= -->
+  <div class="modal-backdrop" id="paymentNoticeModal" onclick="if(event.target===this) closePaymentNotice()">
+    <div class="modal-box">
+      <h3>Informasi Pembayaran QRIS</h3>
+      <p>Saat melakukan pembayaran, nama penerima yang muncul pada aplikasi pembayaran Anda adalah <strong>KASERA</strong>. KASERA merupakan nama yang tampil pada kanal pembayaran Fintar untuk transaksi TACTIQ. Pastikan nominal pembayaran sesuai sebelum melanjutkan.</p>
+      <div style="display:flex; justify-content:flex-end; gap:10px;">
+        <button class="btn btn-outline btn-sm" onclick="closePaymentNotice()">Kembali</button>
+        <button class="btn btn-navy btn-sm" onclick="confirmPaymentNotice()">Lanjut ke QRIS</button>
+      </div>
+    </div>
+  </div>
 
   <!-- ================= MODAL INFO AKTIVASI ================= -->
   <div class="modal-backdrop" id="infoModal" onclick="if(event.target===this) closeModal()">
@@ -1403,6 +1413,18 @@
     }
 
     function closeModal() { document.getElementById("infoModal").classList.remove("open"); }
+
+    let pendingCheckoutProduct = null;
+    function closePaymentNotice() {
+      document.getElementById("paymentNoticeModal").classList.remove("open");
+      pendingCheckoutProduct = null;
+    }
+    function confirmPaymentNotice() {
+      const productType = pendingCheckoutProduct;
+      document.getElementById("paymentNoticeModal").classList.remove("open");
+      pendingCheckoutProduct = null;
+      if (productType) startCheckout(productType, true);
+    }
 
     function navigate(viewName) {
       if ((viewName === "dashboard" || viewName === "history") && !currentUser) {
@@ -1531,7 +1553,12 @@
       renderPlanOptions(productType);
     }
 
-    async function startCheckout(productType) {
+    async function startCheckout(productType, noticeConfirmed = false) {
+      if (!noticeConfirmed) {
+        pendingCheckoutProduct = productType;
+        document.getElementById("paymentNoticeModal").classList.add("open");
+        return;
+      }
       const productName = productType === "cermat" ? "TACTIQ CERMAT" : "TACTIQ KORAN";
       if (!currentUser) {
         openModal("Login Diperlukan", `Silakan login atau registrasi terlebih dahulu untuk membeli ${productName}.`, true);
