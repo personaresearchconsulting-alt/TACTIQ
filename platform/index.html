@@ -502,7 +502,7 @@
       <nav class="header-nav" aria-label="Navigasi Utama">
         <button type="button" class="nav-btn active" id="nav-home" onclick="showView('home')">Beranda</button>
         <button type="button" class="nav-btn" id="nav-cermat" onclick="showView('cermat')">CERMAT</button>
-        <a class="nav-btn" href="KORAN/koran.html">KORAN</a>
+        <a class="nav-btn" href="#" onclick="openTest(\'koran\'); return false;">KORAN</a>
       </nav>
     </div>
   </header>
@@ -578,7 +578,7 @@
       </div>
 
       <div class="test-grid">
-        <a class="test-card" href="CERMAT/angka.html">
+        <a class="test-card" href="#" onclick="openTest(\'angka\'); return false;">
           <div>
             <div class="test-num">Tes 01</div>
             <h2 class="test-title">Tes Kecermatan Angka</h2>
@@ -592,7 +592,7 @@
           </div>
         </a>
 
-        <a class="test-card" href="CERMAT/huruf.html">
+        <a class="test-card" href="#" onclick="openTest(\'huruf\'); return false;">
           <div>
             <div class="test-num">Tes 02</div>
             <h2 class="test-title">Tes Kecermatan Huruf</h2>
@@ -606,7 +606,7 @@
           </div>
         </a>
 
-        <a class="test-card" href="CERMAT/simbol.html">
+        <a class="test-card" href="#" onclick="openTest(\'simbol\'); return false;">
           <div>
             <div class="test-num">Tes 03</div>
             <h2 class="test-title">Tes Kecermatan Simbol</h2>
@@ -620,7 +620,7 @@
           </div>
         </a>
 
-        <a class="test-card" href="CERMAT/gambar.html">
+        <a class="test-card" href="#" onclick="openTest(\'gambar\'); return false;">
           <div>
             <div class="test-num">Tes 04</div>
             <h2 class="test-title">Tes Kecermatan Gambar</h2>
@@ -646,6 +646,59 @@
     </div>
   </footer>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    const TACTIQ_SUPABASE_URL = "https://tuxhfenumdunrkuykbik.supabase.co";
+    const TACTIQ_SUPABASE_KEY = "sb_publishable_Ik4wSXCKR_aISkAy7W1pTw_b6-m3iXe";
+    const tactiqClient = window.supabase.createClient(
+      TACTIQ_SUPABASE_URL,
+      TACTIQ_SUPABASE_KEY
+    );
+
+    async function openTest(file) {
+      try {
+        const { data: { session }, error: sessionError } =
+          await tactiqClient.auth.getSession();
+
+        if (sessionError || !session) {
+          alert("Silakan login terlebih dahulu untuk membuka latihan.");
+          window.location.href = "/";
+          return;
+        }
+
+        const response = await fetch(
+          TACTIQ_SUPABASE_URL + "/functions/v1/open-test",
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "apikey": TACTIQ_SUPABASE_KEY,
+              "Authorization": "Bearer " + session.access_token
+            },
+            body: JSON.stringify({ file })
+          }
+        );
+
+        if (!response.ok) {
+          let message = "Akses latihan tidak tersedia.";
+          try {
+            const result = await response.json();
+            if (result && result.error) message = result.error;
+          } catch (_) {}
+          alert(message);
+          return;
+        }
+
+        const testHtml = await response.text();
+        document.open();
+        document.write(testHtml);
+        document.close();
+      } catch (error) {
+        console.error("TACTIQ openTest:", error);
+        alert("Tidak dapat membuka latihan. Periksa koneksi internet lalu coba lagi.");
+      }
+    }
+  </script>
   <script>
     function showView(viewName) {
       var homeView = document.getElementById('view-home');
