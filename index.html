@@ -1687,7 +1687,14 @@
 
       btn.disabled = true; btn.textContent = "Memproses...";
       try {
-        const { data, error } = await supabaseClient.auth.signUp({ email, password, options: { data: { full_name: fullName } } });
+        const { data, error } = await supabaseClient.auth.signUp({
+          email,
+          password,
+          options: {
+            emailRedirectTo: `${window.location.origin}${window.location.pathname}`,
+            data: { full_name: fullName }
+          }
+        });
         if (error) return showAlert("registerAlert", error.message || "Registrasi gagal. Silakan periksa kembali data Anda.", "error");
         if (data.session && data.user) {
           currentUser = data.user; updateAuthVisibility(); await refreshUserData(); navigate("dashboard");
