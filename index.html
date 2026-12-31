@@ -963,8 +963,8 @@
                 <h3>TACTIQ CERMAT</h3>
                 <p>Latihan tes kecermatan digital untuk persiapan seleksi POLRI dengan format latihan yang terstruktur dan responsif.</p>
                 <ul class="product-features">
-                  <li>Pilihan masa akses: 7, 30, 90, dan 365 hari</li>
-                  <li>Status aktivasi mandiri berbasis akun Supabase</li>
+                  <li>Pilihan akses 7, 14, atau 30 hari</li>
+                  <li>Pemakaian tanpa batas selama masa akses aktif</li>
                   <li>Tidak termasuk akses TACTIQ KORAN</li>
                 </ul>
               </div>
@@ -980,8 +980,8 @@
                 <h3>TACTIQ KORAN</h3>
                 <p>Latihan tes koran atau hitung cepat digital untuk melatih konsentrasi, ketahanan kerja, dan konsistensi kecepatan.</p>
                 <ul class="product-features">
-                  <li>Pilihan masa akses: 7, 30, 90, dan 365 hari</li>
-                  <li>Status aktivasi mandiri berbasis akun Supabase</li>
+                  <li>Pilihan akses 7, 14, atau 30 hari</li>
+                  <li>Pemakaian tanpa batas selama masa akses aktif</li>
                   <li>Tidak termasuk akses TACTIQ CERMAT</li>
                 </ul>
               </div>
@@ -1182,11 +1182,11 @@
             <h2 style="margin-bottom:10px; color:var(--navy);">Deskripsi Produk</h2>
             <p style="font-size:0.94rem; color:var(--text-muted); margin-bottom:20px;">
               <strong>TACTIQ CERMAT</strong> dirancang khusus untuk latihan tes kecermatan digital persiapan seleksi POLRI.
-              Pembelian dan aktivasi produk ini berlaku mandiri dan <strong>tidak memberikan akses silang</strong> ke TACTIQ KORAN.
+              Tersedia paket 7, 14, dan 30 hari. Selama masa akses aktif, latihan dapat digunakan tanpa batas. Pembelian ini <strong>tidak memberikan akses silang</strong> ke TACTIQ KORAN.
             </p>
             <h3 style="font-size:1rem; color:var(--navy); margin-bottom:8px;">Pilih Masa Akses</h3>
             <div id="plans-cermat" class="plan-list"></div>
-            <button class="btn btn-navy btn-full" onclick="openCheckoutNotice('TACTIQ CERMAT')">Lanjutkan ke Informasi Aktivasi</button>
+             <button id="buyCermatBtn" class="btn btn-navy btn-full" onclick="startCheckout('cermat')">Lanjutkan ke Pembayaran</button>
           </div>
 
           <div class="detail-card">
@@ -1197,7 +1197,7 @@
               <div class="access-meta-row"><span>Berlaku Hingga</span><strong id="detailCermatExpiry">-</strong></div>
             </div>
             <p style="font-size:0.84rem; color:var(--text-muted); margin-bottom:16px;">
-              Harga resmi belum ditentukan dan akan ditampilkan otomatis dari tabel <code>product_plans</code> setelah konfigurasi harga ditetapkan.
+              Akses tersedia selama masa paket yang dipilih. Setiap produk dibeli secara terpisah.
             </p>
             <button class="btn btn-outline btn-full" onclick="navigate(currentUser ? 'dashboard' : 'login')" id="detailCermatBtn">
               Masuk untuk Memeriksa Akses
@@ -1223,11 +1223,11 @@
             <h2 style="margin-bottom:10px; color:var(--navy);">Deskripsi Produk</h2>
             <p style="font-size:0.94rem; color:var(--text-muted); margin-bottom:20px;">
               <strong>TACTIQ KORAN</strong> dirancang khusus untuk latihan tes koran atau hitung cepat digital.
-              Pembelian dan aktivasi produk ini berlaku mandiri dan <strong>tidak memberikan akses silang</strong> ke TACTIQ CERMAT.
+              Tersedia paket 7, 14, dan 30 hari. Selama masa akses aktif, latihan dapat digunakan tanpa batas. Pembelian ini <strong>tidak memberikan akses silang</strong> ke TACTIQ CERMAT.
             </p>
             <h3 style="font-size:1rem; color:var(--navy); margin-bottom:8px;">Pilih Masa Akses</h3>
             <div id="plans-koran" class="plan-list"></div>
-            <button class="btn btn-navy btn-full" onclick="openCheckoutNotice('TACTIQ KORAN')">Lanjutkan ke Informasi Aktivasi</button>
+             <button id="buyKoranBtn" class="btn btn-navy btn-full" onclick="startCheckout('koran')">Lanjutkan ke Pembayaran</button>
           </div>
 
           <div class="detail-card">
@@ -1238,7 +1238,7 @@
               <div class="access-meta-row"><span>Berlaku Hingga</span><strong id="detailKoranExpiry">-</strong></div>
             </div>
             <p style="font-size:0.84rem; color:var(--text-muted); margin-bottom:16px;">
-              Harga resmi belum ditentukan dan akan ditampilkan otomatis dari tabel <code>product_plans</code> setelah konfigurasi harga ditetapkan.
+              Akses tersedia selama masa paket yang dipilih. Setiap produk dibeli secara terpisah.
             </p>
             <button class="btn btn-outline btn-full" onclick="navigate(currentUser ? 'dashboard' : 'login')" id="detailKoranBtn">
               Masuk untuk Memeriksa Akses
@@ -1346,7 +1346,9 @@
     };
 
     const DEFAULT_DURATIONS = [
-      { days: 30, label: "Akses 30 Hari", desc: "Masa akses maksimal 30 hari" }
+      { days: 7, label: "Akses 7 Hari", desc: "Akses penuh selama 7 hari", price: 50000 },
+      { days: 14, label: "Akses 14 Hari", desc: "Akses penuh selama 14 hari", price: 100000 },
+      { days: 30, label: "Akses 30 Hari", desc: "Akses penuh selama 30 hari", price: 200000 }
     ];
 
     let currentUser = null;
@@ -1354,7 +1356,7 @@
     let activeProducts = [];
     let productPlans = [];
     let userEntitlements = [];
-    let selectedPlanDays = { cermat: 30, koran: 30 };
+    let selectedPlanDays = { cermat: 7, koran: 7 };
 
     function formatDateIndo(dateStr) {
       if (!dateStr) return "-";
@@ -1491,20 +1493,24 @@
       const container = document.getElementById(`plans-${productType}`);
       if (!container) return;
       const matchedProduct = getProductMatch(productType);
-      const dbPlans = matchedProduct ? productPlans.filter((pl) => String(pl.product_id) === String(matchedProduct.id)) : [];
+      const dbPlans = matchedProduct
+        ? productPlans.filter((pl) => String(pl.product_id) === String(matchedProduct.id) && pl.is_active === true)
+        : [];
 
       const items = DEFAULT_DURATIONS.map((def) => {
-        const found = dbPlans.find((p) => Number(p.duration_days || p.days) === def.days);
-        const priceLabel = found && (found.price_idr ?? found.price) != null && Number(found.price_idr ?? found.price) > 0
-          ? "Rp " + Number(found.price_idr ?? found.price).toLocaleString("id-ID")
-          : "Belum ditentukan";
-        return { days: def.days, label: def.label, desc: (found && found.name) || def.desc, priceLabel };
+        const found = dbPlans.find((p) => Number(p.duration_days) === def.days && Number(p.price_idr) === def.price);
+        return { ...def, available: Boolean(found), priceLabel: found ? "Rp " + Number(found.price_idr).toLocaleString("id-ID") : "Belum tersedia" };
       });
+
+      if (!items.some((item) => item.days === selectedPlanDays[productType] && item.available)) {
+        const firstAvailable = items.find((item) => item.available);
+        if (firstAvailable) selectedPlanDays[productType] = firstAvailable.days;
+      }
 
       container.innerHTML = items.map((item) => {
         const isSelected = selectedPlanDays[productType] === item.days;
         return `
-          <div class="plan-option ${isSelected ? "selected" : ""}" onclick="selectPlan('${productType}', ${item.days})">
+          <div class="plan-option ${isSelected ? "selected" : ""}" ${item.available ? `onclick="selectPlan('${productType}', ${item.days})"` : `aria-disabled="true" style="opacity:.55;cursor:not-allowed;"`}>
             <div class="plan-left">
               <div class="plan-radio"></div>
               <div>
@@ -1521,6 +1527,52 @@
     function selectPlan(productType, days) {
       selectedPlanDays[productType] = days;
       renderPlanOptions(productType);
+    }
+
+    async function startCheckout(productType) {
+      const productName = productType === "cermat" ? "TACTIQ CERMAT" : "TACTIQ KORAN";
+      if (!currentUser) {
+        openModal("Login Diperlukan", `Silakan login atau registrasi terlebih dahulu untuk membeli ${productName}.`, true);
+        return;
+      }
+      if (!supabaseClient) {
+        openModal("Koneksi Tidak Tersedia", "Koneksi ke layanan akun belum tersedia. Muat ulang halaman lalu coba kembali.");
+        return;
+      }
+
+      const durationDays = Number(selectedPlanDays[productType]);
+      const matchedProduct = getProductMatch(productType);
+      const plan = matchedProduct && productPlans.find((item) =>
+        String(item.product_id) === String(matchedProduct.id) &&
+        Number(item.duration_days) === durationDays &&
+        item.is_active === true
+      );
+
+      if (!plan) {
+        openModal("Paket Belum Tersedia", "Paket yang dipilih belum tersedia. Muat ulang halaman untuk memperbarui daftar paket.");
+        return;
+      }
+
+      const button = document.getElementById(productType === "cermat" ? "buyCermatBtn" : "buyKoranBtn");
+      const originalText = button ? button.textContent : "Lanjutkan ke Pembayaran";
+      if (button) { button.disabled = true; button.textContent = "Menyiapkan pembayaran..."; }
+
+      try {
+        const { data, error } = await supabaseClient.functions.invoke("create-payment", {
+          body: { product: productType, duration_days: durationDays }
+        });
+        if (error) throw error;
+        if (!data || !data.checkout_url || typeof data.checkout_url !== "string") {
+          throw new Error(data?.error || "Tautan pembayaran tidak diterima dari server.");
+        }
+        window.location.assign(data.checkout_url);
+      } catch (err) {
+        console.error("Checkout error:", err);
+        const message = err?.message || "Pembayaran belum dapat dibuat. Silakan coba kembali.";
+        openModal("Pembayaran Belum Berhasil Dibuat", message);
+      } finally {
+        if (button) { button.disabled = false; button.textContent = originalText; }
+      }
     }
 
     function renderAccessUI() {
@@ -1579,16 +1631,6 @@
 
       renderPlanOptions("cermat");
       renderPlanOptions("koran");
-    }
-
-    function openCheckoutNotice(productName) {
-      const key = productName.includes("CERMAT") ? "cermat" : "koran";
-      const days = selectedPlanDays[key];
-      if (!currentUser) {
-        openModal("Login Diperlukan", `Untuk melanjutkan pemilihan paket ${productName} (${days} hari), silakan login atau registrasi akun TACTIQ terlebih dahulu.`, true);
-        return;
-      }
-      openModal(`Aktivasi ${productName} (${days} Hari)`, "Harga dan backend pembayaran otomatis belum dikonfigurasi pada tahap ini. Pilihan masa akses Anda telah disiapkan dan akan terhubung ke tabel orders serta payment_events setelah konfigurasi harga dan payment gateway diaktifkan.", false);
     }
 
     async function loadPublicCatalog() {
