@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#081B33" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="/tactiq-icon.svg" />
   <title>TACTIQ — Latihan Tes Kecermatan Digital | Persona Research &amp; Consulting</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -881,6 +884,7 @@
         <button class="nav-btn" data-nav="product-koran" onclick="openTraining('koran')">TACTIQ KORAN</button>
         <button class="nav-btn auth-only" style="display:none;" data-nav="dashboard" onclick="navigate('dashboard')">Dashboard</button>
         <button class="nav-btn auth-only" style="display:none;" data-nav="history" onclick="navigate('history')">Riwayat</button>
+        <button class="nav-btn nav-btn-outline" id="installAppBtn" type="button" style="display:none;" onclick="installTACTIQ()">Install TACTIQ</button>
         <button class="nav-btn nav-btn-outline guest-only" data-nav="login" onclick="navigate('login')">Login</button>
         <button class="nav-btn nav-btn-primary guest-only" data-nav="register" onclick="navigate('register')">Registrasi</button>
         <button class="nav-btn nav-btn-outline auth-only" style="display:none;" onclick="handleLogout()">Logout</button>
@@ -1785,6 +1789,42 @@
         updateAuthVisibility();
         if (currentUser) await refreshUserData();
         else { currentProfile = null; userEntitlements = []; renderAccessUI(); }
+      });
+    }
+
+
+    // ================= PWA INSTALL (OPSIONAL) =================
+    let tactiqInstallPrompt = null;
+
+    window.addEventListener("beforeinstallprompt", (event) => {
+      event.preventDefault();
+      tactiqInstallPrompt = event;
+      const installButton = document.getElementById("installAppBtn");
+      if (installButton) installButton.style.display = "inline-flex";
+    });
+
+    async function installTACTIQ() {
+      if (!tactiqInstallPrompt) return;
+      tactiqInstallPrompt.prompt();
+      const choice = await tactiqInstallPrompt.userChoice;
+      tactiqInstallPrompt = null;
+      const installButton = document.getElementById("installAppBtn");
+      if (installButton) installButton.style.display = "none";
+      if (choice && choice.outcome === "accepted") {
+        console.info("TACTIQ berhasil diminta untuk dipasang.");
+      }
+    }
+
+    window.addEventListener("appinstalled", () => {
+      const installButton = document.getElementById("installAppBtn");
+      if (installButton) installButton.style.display = "none";
+      tactiqInstallPrompt = null;
+    });
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("/service-worker.js", { scope: "/" })
+          .catch((error) => console.warn("Pendaftaran aplikasi TACTIQ tidak berhasil:", error));
       });
     }
 
