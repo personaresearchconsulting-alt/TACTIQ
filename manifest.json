@@ -1,0 +1,20 @@
+{
+  "id": "/",
+  "name": "TACTIQ — Test Preparation",
+  "short_name": "TACTIQ",
+  "description": "Platform latihan digital TACTIQ CERMAT dan TACTIQ KORAN.",
+  "lang": "id-ID",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#FAF4EC",
+  "theme_color": "#081B33",
+  "icons": [
+    {
+      "src": "/tactiq-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
