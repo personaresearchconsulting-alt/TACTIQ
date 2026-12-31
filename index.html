@@ -1323,7 +1323,7 @@
   <!-- ================= SCRIPT & SUPABASE ================= -->
   <script>
     const SUPABASE_URL = "https://tuxhfenumdunrkuykbik.supabase.co";
-    const SUPABASE_ANON_KEY = "MASUKKAN_PUBLISHABLE_KEY_DARI_INDEX_HTML_LAMA";
+    const SUPABASE_ANON_KEY = "sb_publishable_Ik4wSXCKR_aISkAy7W1pTw_b6-m3iXe";
 
     const isKeyConfigured =
       SUPABASE_ANON_KEY &&
@@ -1440,7 +1440,7 @@
       const valid = userEntitlements.filter((ent) => {
         const statusStr = String(ent.status || "").toLowerCase();
         const isActiveFlag = ent.is_active !== false && statusStr !== "revoked" && statusStr !== "inactive" && statusStr !== "expired";
-        const expiryRaw = ent.expires_at || ent.expired_at || ent.end_date || ent.valid_until;
+        const expiryRaw = ent.ends_at || ent.expires_at || ent.expired_at || ent.end_date || ent.valid_until;
         const expiryDate = expiryRaw ? new Date(expiryRaw) : null;
         const notExpired = !expiryDate || expiryDate.getTime() > now.getTime();
         const entText = `${ent.product_code || ""} ${ent.product_slug || ""} ${ent.product_name || ""}`.toLowerCase();
@@ -1450,7 +1450,7 @@
       });
 
       if (!valid.length) return null;
-      valid.sort((a, b) => new Date(b.expires_at || b.expired_at || b.end_date || b.valid_until || 0) - new Date(a.expires_at || a.expired_at || a.end_date || a.valid_until || 0));
+      valid.sort((a, b) => new Date(b.ends_at || b.expires_at || b.expired_at || b.end_date || b.valid_until || 0) - new Date(a.ends_at || a.expires_at || a.expired_at || a.end_date || a.valid_until || 0));
       return valid[0];
     }
 
@@ -1462,8 +1462,8 @@
 
       const items = DEFAULT_DURATIONS.map((def) => {
         const found = dbPlans.find((p) => Number(p.duration_days || p.days) === def.days);
-        const priceLabel = found && found.price != null && Number(found.price) > 0
-          ? "Rp " + Number(found.price).toLocaleString("id-ID")
+        const priceLabel = found && (found.price_idr ?? found.price) != null && Number(found.price_idr ?? found.price) > 0
+          ? "Rp " + Number(found.price_idr ?? found.price).toLocaleString("id-ID")
           : "Belum ditentukan";
         return { days: def.days, label: def.label, desc: (found && found.name) || def.desc, priceLabel };
       });
@@ -1502,7 +1502,7 @@
       if (cermatEnt) {
         cBadge.textContent = "Aktif"; cBadge.className = "status-badge status-active";
         cText.textContent = "Aktif";
-        cExp.textContent = formatDateIndo(cermatEnt.expires_at || cermatEnt.expired_at || cermatEnt.end_date || cermatEnt.valid_until);
+        cExp.textContent = formatDateIndo(cermatEnt.ends_at || cermatEnt.expires_at || cermatEnt.expired_at || cermatEnt.end_date || cermatEnt.valid_until);
         cBtn.textContent = "Buka Informasi Produk";
       } else {
         cBadge.textContent = "Tidak Aktif"; cBadge.className = "status-badge status-inactive";
@@ -1517,7 +1517,7 @@
       if (koranEnt) {
         kBadge.textContent = "Aktif"; kBadge.className = "status-badge status-active";
         kText.textContent = "Aktif";
-        kExp.textContent = formatDateIndo(koranEnt.expires_at || koranEnt.expired_at || koranEnt.end_date || koranEnt.valid_until);
+        kExp.textContent = formatDateIndo(koranEnt.ends_at || koranEnt.expires_at || koranEnt.expired_at || koranEnt.end_date || koranEnt.valid_until);
         kBtn.textContent = "Buka Informasi Produk";
       } else {
         kBadge.textContent = "Tidak Aktif"; kBadge.className = "status-badge status-inactive";
