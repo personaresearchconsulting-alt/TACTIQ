@@ -1126,6 +1126,10 @@
               <input class="form-input" type="email" id="regEmail" placeholder="email@anda.com" required autocomplete="email" />
             </div>
             <div class="form-group">
+              <label class="form-label" for="regWhatsApp">Nomor WhatsApp</label>
+              <input class="form-input" type="tel" id="regWhatsApp" placeholder="08xxxxxxxxxx" required minlength="9" maxlength="16" autocomplete="tel" inputmode="tel" pattern="(\\+?62|0)8[1-9][0-9]{6,11}" title="Masukkan nomor WhatsApp Indonesia yang valid, diawali 08 atau +62." />
+            </div>
+            <div class="form-group">
               <label class="form-label" for="regPassword">Password</label>
               <div class="input-wrap">
                 <input class="form-input" type="password" id="regPassword" placeholder="Minimal 6 karakter" minlength="6" required autocomplete="new-password" />
@@ -1795,6 +1799,7 @@
 
       const fullName = document.getElementById("regFullName").value.trim();
       const email = document.getElementById("regEmail").value.trim();
+      const whatsapp = document.getElementById("regWhatsApp").value.trim().replace(/[\\s()-]/g, "");
       const password = document.getElementById("regPassword").value;
       const confirmPassword = document.getElementById("regConfirmPassword").value;
       const btn = document.getElementById("registerSubmitBtn");
@@ -1808,7 +1813,7 @@
           password,
           options: {
             emailRedirectTo: `${window.location.origin}${window.location.pathname}`,
-            data: { full_name: fullName }
+            data: { full_name: fullName, whatsapp_number: whatsapp }
           }
         });
         if (error) return showAlert("registerAlert", error.message || "Registrasi gagal. Silakan periksa kembali data Anda.", "error");
