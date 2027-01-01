@@ -319,6 +319,9 @@
     }
 
     .test-card {
+      cursor: pointer;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: rgba(200,155,139,.18);
       background-color: var(--surface);
       border: 1px solid var(--border);
       border-left: 3px solid var(--navy);
@@ -332,7 +335,8 @@
       transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
     }
 
-    .test-card:active, .test-card.is-opening {\n      border-color: var(--blush);\n      background-color: #fffaf6;\n      transform: scale(.995);\n    }\n\n    .test-card:hover {
+    .test-card:active, .test-card.is-opening {
+      border-color: var(--blush);\n      background-color: #fffaf6;\n      transform: scale(.995);\n    }\n\n    .test-card:hover {
       border-color: var(--blush);
       border-left-color: var(--navy);
       transform: translateY(-2px);
@@ -833,7 +837,11 @@ body { min-height:100vh; min-height:100svh; width:100%; }
       }, 25000);
     }
 
-    async function openTest(file) {
+    let tactiqOpeningTest = false;
+    async function openTest(file, trigger) {
+      if (tactiqOpeningTest) return;
+      tactiqOpeningTest = true;
+      if (trigger && trigger.classList) { trigger.classList.add("is-opening"); trigger.setAttribute("aria-busy", "true"); }
       try {
         const { data: { session }, error: sessionError } =
           await tactiqClient.auth.getSession();
@@ -841,6 +849,7 @@ body { min-height:100vh; min-height:100svh; width:100%; }
         if (sessionError || !session) {
           alert("Silakan login terlebih dahulu untuk membuka latihan.");
           window.location.href = "/";
+          tactiqOpeningTest = false;
           return;
         }
 
@@ -864,6 +873,8 @@ body { min-height:100vh; min-height:100svh; width:100%; }
             if (result && result.error) message = result.error;
           } catch (_) {}
           alert(message);
+          tactiqOpeningTest = false;
+          if (trigger && trigger.classList) { trigger.classList.remove("is-opening"); trigger.removeAttribute("aria-busy"); }
           return;
         }
 
@@ -874,6 +885,8 @@ body { min-height:100vh; min-height:100svh; width:100%; }
       } catch (error) {
         console.error("TACTIQ openTest:", error);
         alert("Tidak dapat membuka latihan. Periksa koneksi internet lalu coba lagi.");
+        tactiqOpeningTest = false;
+        if (trigger && trigger.classList) { trigger.classList.remove("is-opening"); trigger.removeAttribute("aria-busy"); }
       }
     }
     document.addEventListener("DOMContentLoaded", initPlatformSession);
