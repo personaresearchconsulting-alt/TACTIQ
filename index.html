@@ -1228,8 +1228,24 @@
                 <div class="access-meta-row"><span>Masa Berlaku</span><strong id="cermatExpiryText">-</strong></div>
               </div>
             </div>
+            <div class="product-card">
+            <div>
+              <div class="access-card-top">
+                <div>
+                  <span class="product-tag">Produk Mandiri</span>
+                  <h3>TACTIQ CERMAT</h3>
+                </div>
+                <span id="cermatStatusBadge" class="status-badge status-inactive">Tidak Aktif</span>
+              </div>
+              <p>Latihan tes kecermatan digital untuk persiapan seleksi POLRI.</p>
+              <div class="access-meta">
+                <div class="access-meta-row"><span>Status Akses</span><strong id="cermatAccessText">Belum Aktif</strong></div>
+                <div class="access-meta-row"><span>Masa Berlaku</span><strong id="cermatExpiryText">-</strong></div>
+              </div>
+            </div>
             <div class="product-card-footer">
-              <button id="cermatActionBtn" class="btn btn-navy btn-sm" onclick="openTraining('cermat')">Lihat Informasi Produk</button>
+              <button id="cermatActionBtn" class="btn btn-navy btn-sm" onclick="openTraining('cermat')">Buka Menu Latihan</button>
+              <button class="btn btn-outline btn-sm" onclick="navigate('product-cermat')">Lihat Paket &amp; Harga</button>
               <button class="btn btn-outline btn-sm" onclick="navigate('history')">Riwayat Latihan</button>
             </div>
           </div>
@@ -1250,7 +1266,8 @@
               </div>
             </div>
             <div class="product-card-footer">
-              <button id="koranActionBtn" class="btn btn-navy btn-sm" onclick="openTraining('koran')">Lihat Informasi Produk</button>
+              <button id="koranActionBtn" class="btn btn-navy btn-sm" onclick="openTraining('koran')">Buka Menu Latihan</button>
+              <button class="btn btn-outline btn-sm" onclick="navigate('product-koran')">Lihat Paket &amp; Harga</button>
               <button class="btn btn-outline btn-sm" onclick="navigate('history')">Riwayat Latihan</button>
             </div>
           </div>
@@ -1622,39 +1639,15 @@
     }
 
     async function openTraining(productType) {
-      const targetView = productType === "cermat" ? "product-cermat" : "product-koran";
-
       if (!currentUser) {
         navigate("login");
-        showAlert("loginAlert", "Silakan login terlebih dahulu untuk memeriksa akses latihan.", "warn");
+        showAlert("loginAlert", "Silakan login terlebih dahulu untuk membuka menu latihan.", "warn");
         return;
       }
 
-      if (!supabaseClient) {
-        openModal("Akses Belum Dapat Diperiksa", "Koneksi akun belum tersedia. Silakan muat ulang halaman dan coba kembali.", false);
-        return;
-      }
-
-      try {
-        const { data, error } = await supabaseClient
-          .from(TABLES.user_entitlements)
-          .select("*")
-          .eq("user_id", currentUser.id);
-
-        if (error) throw error;
-        userEntitlements = Array.isArray(data) ? data : [];
-
-        if (!getActiveEntitlement(productType)) {
-          navigate(targetView);
-          openModal("Akses Belum Aktif", "Produk ini belum memiliki masa akses aktif pada akun Anda. Silakan pilih paket terlebih dahulu.", false);
-          return;
-        }
-
-        // Arahkan langsung ke ruang produk yang dipilih.
-        window.location.href = productType === "cermat" ? "/platform/#cermat" : "/platform/#koran";
-      } catch (err) {
-        openModal("Pemeriksaan Akses Gagal", "Status akses belum dapat diverifikasi dari server. Periksa koneksi internet lalu coba kembali.", false);
-      }
+      // Menu latihan dapat dibuka dari dashboard; validasi hak akses tetap dilakukan
+      // oleh server saat pengguna benar-benar memulai modul tes.
+      window.location.href = productType === "cermat" ? "/platform/#cermat" : "/platform/#koran";
     }
 
     function updateAuthVisibility() {
@@ -1801,7 +1794,7 @@
         cBtn.textContent = "Buka Latihan";
       } else {
         cBadge.textContent = "Tidak Aktif"; cBadge.className = "status-badge status-inactive";
-        cText.textContent = "Belum Aktif"; cExp.textContent = "-"; cBtn.textContent = "Lihat Informasi Produk";
+        cText.textContent = "Belum Aktif"; cExp.textContent = "-"; cBtn.textContent = "Buka Menu Latihan";
       }
 
       const kBadge = document.getElementById("koranStatusBadge");
@@ -1816,7 +1809,7 @@
         kBtn.textContent = "Buka Latihan";
       } else {
         kBadge.textContent = "Tidak Aktif"; kBadge.className = "status-badge status-inactive";
-        kText.textContent = "Belum Aktif"; kExp.textContent = "-"; kBtn.textContent = "Lihat Informasi Produk";
+        kText.textContent = "Belum Aktif"; kExp.textContent = "-"; kBtn.textContent = "Buka Menu Latihan";
       }
 
       const dCStatus = document.getElementById("detailCermatStatus");
