@@ -773,8 +773,15 @@
     }
 
     (function initRoute() {
-      if (window.location.hash === '#cermat') {
+      var route = window.location.hash.toLowerCase();
+      if (route === '#cermat') {
         showView('cermat');
+      } else if (route === '#koran') {
+        // Buka hanya modul KORAN, bukan menu gabungan.
+        openTest('koran');
+      } else {
+        // Tanpa rute produk, selalu tampilkan beranda utama.
+        showView('home');
       }
     })();
   </script>
