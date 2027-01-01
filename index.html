@@ -530,6 +530,58 @@
       flex-shrink: 0;
     }
 
+    .product-menu {
+      margin: -4px 0 18px;
+      padding: 14px 16px;
+      border: 1px solid var(--cream);
+      border-radius: var(--radius-sm);
+      background: var(--ivory);
+    }
+
+    .product-menu strong, .product-pricing-title {
+      display: block;
+      color: var(--navy);
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .product-menu-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .product-menu-list span {
+      display: inline-block;
+      padding: 5px 9px;
+      border-radius: 999px;
+      background: var(--cream);
+      color: var(--navy);
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .product-pricing {
+      margin: 0 0 22px;
+      padding-top: 14px;
+      border-top: 1px solid var(--cream);
+    }
+
+    .product-price-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 5px 0;
+      color: var(--text-muted);
+      font-size: 0.86rem;
+    }
+
+    .product-price-row strong {
+      color: var(--navy);
+      white-space: nowrap;
+    }
+
     .product-card-footer {
       display: flex;
       align-items: center;
@@ -1067,6 +1119,18 @@
                 <span class="product-tag">Produk 01</span>
                 <h3>TACTIQ CERMAT</h3>
                 <p>Latihan tes kecermatan digital untuk persiapan seleksi POLRI dengan format latihan yang terstruktur dan responsif.</p>
+                <div class="product-menu">
+                  <strong>Menu Latihan</strong>
+                  <div class="product-menu-list">
+                    <span>Angka</span><span>Huruf</span><span>Simbol</span><span>Gambar</span>
+                  </div>
+                </div>
+                <div class="product-pricing">
+                  <span class="product-pricing-title">Informasi Harga</span>
+                  <div class="product-price-row"><span>Akses 7 Hari</span><strong>Rp50.000</strong></div>
+                  <div class="product-price-row"><span>Akses 14 Hari</span><strong>Rp100.000</strong></div>
+                  <div class="product-price-row"><span>Akses 30 Hari</span><strong>Rp200.000</strong></div>
+                </div>
                 <ul class="product-features">
                   <li>Pilihan akses 7, 14, atau 30 hari</li>
                   <li>Pemakaian tanpa batas selama masa akses aktif</li>
@@ -1084,6 +1148,18 @@
                 <span class="product-tag">Produk 02</span>
                 <h3>TACTIQ KORAN</h3>
                 <p>Latihan tes koran atau hitung cepat digital untuk melatih konsentrasi, ketahanan kerja, dan konsistensi kecepatan.</p>
+                <div class="product-menu">
+                  <strong>Menu Latihan</strong>
+                  <div class="product-menu-list">
+                    <span>Tes Koran</span><span>Hitung Cepat</span>
+                  </div>
+                </div>
+                <div class="product-pricing">
+                  <span class="product-pricing-title">Informasi Harga</span>
+                  <div class="product-price-row"><span>Akses 7 Hari</span><strong>Rp50.000</strong></div>
+                  <div class="product-price-row"><span>Akses 14 Hari</span><strong>Rp100.000</strong></div>
+                  <div class="product-price-row"><span>Akses 30 Hari</span><strong>Rp200.000</strong></div>
+                </div>
                 <ul class="product-features">
                   <li>Pilihan akses 7, 14, atau 30 hari</li>
                   <li>Pemakaian tanpa batas selama masa akses aktif</li>
