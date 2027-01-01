@@ -545,6 +545,19 @@
       border: 1px solid var(--cream);
       border-radius: var(--radius-sm);
       background: var(--ivory);
+      cursor: pointer;
+      transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s;
+    }
+
+    .product-menu:hover {
+      border-color: var(--blush-dark);
+      box-shadow: var(--shadow-sm);
+      transform: translateY(-1px);
+    }
+
+    .product-menu:focus-visible {
+      outline: 2px solid var(--navy);
+      outline-offset: 3px;
     }
 
     .product-pricing {
@@ -1166,7 +1179,7 @@
                 <h3>TACTIQ CERMAT</h3>
                 <p>Latihan tes kecermatan digital untuk persiapan seleksi POLRI dengan format latihan yang terstruktur dan responsif.</p>
                 <div class="product-details-row">
-                  <div class="product-menu">
+                  <div class="product-menu" role="button" tabindex="0" aria-label="Buka menu latihan TACTIQ CERMAT" onclick="openTraining('cermat')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openTraining('cermat')}">
                     <strong>Menu Latihan</strong>
                     <div class="product-menu-list">
                       <span>Angka</span><span>Huruf</span><span>Simbol</span><span>Gambar</span>
@@ -1199,7 +1212,7 @@
                 <h3>TACTIQ KORAN</h3>
                 <p>Latihan tes koran atau hitung cepat digital untuk melatih konsentrasi, ketahanan kerja, dan konsistensi kecepatan.</p>
                 <div class="product-details-row">
-                  <div class="product-menu">
+                  <div class="product-menu" role="button" tabindex="0" aria-label="Buka menu latihan TACTIQ KORAN" onclick="openTraining('koran')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openTraining('koran')}">
                     <strong>Menu Latihan</strong>
                     <div class="product-menu-list">
                       <span>Tes Koran</span><span>Hitung Cepat</span>
