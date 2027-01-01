@@ -746,27 +746,27 @@
   </script>
   <script>
     function showView(viewName) {
-      var homeView = document.getElementById('view-home');
-      var cermatView = document.getElementById('view-cermat');
-      var navHome = document.getElementById('nav-home');
-      var navCermat = document.getElementById('nav-cermat');
+      var targetName = viewName === 'cermat' ? 'cermat' : 'home';
+      var targetView = document.getElementById('view-' + targetName);
 
-      if (viewName === 'cermat') {
-        homeView.classList.remove('active');
-        cermatView.classList.add('active');
-        navHome.classList.remove('active');
-        navCermat.classList.add('active');
-        if (history.replaceState) {
-          history.replaceState(null, '', '#cermat');
-        }
-      } else {
-        cermatView.classList.remove('active');
-        homeView.classList.add('active');
-        navCermat.classList.remove('active');
-        navHome.classList.add('active');
-        if (history.replaceState) {
-          history.replaceState(null, '', '#beranda');
-        }
+      if (!targetView) {
+        window.location.href = '/';
+        return;
+      }
+
+      document.querySelectorAll('.view-section').forEach(function (section) {
+        section.classList.toggle('active', section === targetView);
+      });
+
+      document.querySelectorAll('.header-nav .nav-btn').forEach(function (button) {
+        button.classList.remove('active');
+      });
+
+      var activeNav = document.getElementById(targetName === 'home' ? 'nav-home' : 'nav-cermat');
+      if (activeNav) activeNav.classList.add('active');
+
+      if (history.replaceState) {
+        history.replaceState(null, '', targetName === 'cermat' ? '#cermat' : '#beranda');
       }
 
       window.scrollTo({ top: 0, behavior: 'smooth' });
