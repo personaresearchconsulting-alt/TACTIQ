@@ -1325,12 +1325,13 @@
           <div>
             <h1>Riwayat Latihan</h1>
             <p>Pantau catatan skor, kecepatan, akurasi, dan perkembangan latihan Anda.</p>
-            <p class="text-muted" style="font-size:.82rem;margin-top:8px;max-width:680px;">Riwayat latihan disimpan secara lokal pada perangkat dan browser yang digunakan. Data tidak otomatis tersinkron ke perangkat lain. Menghapus data browser dapat menyebabkan riwayat latihan hilang.</p>
+            <p class="text-muted" style="font-size:.82rem;margin-top:8px;max-width:680px;">Riwayat latihan tersimpan pada akun TACTIQ dan dapat diakses kembali setelah login.</p>
           </div>
           <button class="btn btn-blush btn-sm" onclick="navigate('dashboard')">Kembali ke Dashboard</button>
         </div>
       </div>
       <div class="container dashboard-body">
+        <div id="historyLoadStatus" class="text-muted" style="margin-bottom:14px;font-size:.88rem;"></div>
         <div class="table-card">
           <div class="table-responsive">
             <table>
@@ -1352,7 +1353,7 @@
             <div class="empty-icon">TQ</div>
             <h3>Belum Ada Data Riwayat Latihan</h3>
             <p>
-              Sistem tidak menampilkan data contoh palsu. Setelah Anda memiliki akses aktif dan menyelesaikan sesi latihan pada modul yang terintegrasi, seluruh hasil akan dicatat di sini.
+              Belum ada hasil tes yang tersimpan pada akun ini. Setelah modul latihan terhubung dan tes diselesaikan, rekap akan muncul di sini.
             </p>
             <button class="btn btn-navy btn-sm" onclick="navigate('dashboard')">Kembali ke Dashboard</button>
           </div>
@@ -1525,6 +1526,72 @@
         btn.classList.toggle("active", btn.getAttribute("data-nav") === viewName);
       });
       window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function escapeHistoryText(value) {
+      return String(value ?? "").replace(/[&<>"']/g, ch => ({
+        "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+      }[ch]));
+    }
+
+    function formatHistoryDate(value) {
+      if (!value) return "-";
+      const date = new Date(value);
+      return Number.isNaN(date.getTime()) ? "-" : date.toLocaleString("id-ID", {
+        day:"2-digit", month:"short", year:"numeric", hour:"2-digit", minute:"2-digit"
+      });
+    }
+
+    function formatHistoryDuration(seconds) {
+      if (seconds == null || !Number.isFinite(Number(seconds))) return "-";
+      const n = Math.max(0, Math.floor(Number(seconds)));
+      return Math.floor(n / 60) + " m " + (n % 60) + " d";
+    }
+
+    async function loadTestHistory(previewOnly = false) {
+      if (!supabaseClient || !currentUser) return;
+      const target = document.getElementById(previewOnly ? "dashHistoryContainer" : "historyTableBody");
+      const status = document.getElementById("historyLoadStatus");
+      if (!target) return;
+      if (!previewOnly && status) status.textContent = "Memuat riwayat latihan...";
+      const { data, error } = await supabaseClient
+        .from("tactiq_test_results")
+        .select("id,product,module,completed_at,duration_seconds,score,correct_count,incorrect_count,total_count,accuracy")
+        .eq("user_id", currentUser.id)
+        .order("completed_at", { ascending: false })
+        .limit(previewOnly ? 5 : 100);
+      if (error) {
+        console.error("TACTIQ history:", error);
+        if (!previewOnly && status) status.textContent = "Riwayat belum dapat dimuat. Silakan coba lagi.";
+        return;
+      }
+      const rows = Array.isArray(data) ? data : [];
+      const empty = document.getElementById("historyEmptyState");
+      if (previewOnly) {
+        target.innerHTML = rows.length ? rows.map(row => `
+          <div style="padding:14px 20px;border-bottom:1px solid var(--cream);display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;">
+            <div><strong>${escapeHistoryText(row.module)}</strong><div class="text-muted" style="font-size:.82rem;">${formatHistoryDate(row.completed_at)}</div></div>
+            <div style="text-align:right;"><strong>${row.score == null ? "-" : escapeHistoryText(row.score)}</strong><div class="text-muted" style="font-size:.82rem;">Akurasi ${row.accuracy == null ? "-" : escapeHistoryText(row.accuracy) + "%"}</div></div>
+          </div>`).join("") : `
+          <div class="empty-state"><div class="empty-icon">0</div><h3>Belum Ada Riwayat Latihan</h3><p>Hasil tes yang sudah tersimpan akan muncul di sini.</p></div>`;
+        return;
+      }
+      target.innerHTML = rows.map(row => {
+        const total = row.total_count == null ? "-" : escapeHistoryText(row.total_count);
+        const correct = row.correct_count == null ? "-" : escapeHistoryText(row.correct_count);
+        const incorrect = row.incorrect_count == null ? "-" : escapeHistoryText(row.incorrect_count);
+        const speed = formatHistoryDuration(row.duration_seconds);
+        const accuracy = row.accuracy == null ? "-" : escapeHistoryText(row.accuracy) + "%";
+        return `<tr>
+          <td>${formatHistoryDate(row.completed_at)}</td>
+          <td>${escapeHistoryText(String(row.product || "").toUpperCase())} · ${escapeHistoryText(row.module)}</td>
+          <td>${row.score == null ? "-" : escapeHistoryText(row.score)}</td>
+          <td>${correct} / ${incorrect} <span class="text-muted">(${total} soal)</span></td>
+          <td>${speed}</td><td>${accuracy}</td><td>-</td>
+        </tr>`;
+      }).join("");
+      if (empty) empty.style.display = rows.length ? "none" : "block";
+      if (status) status.textContent = rows.length ? `Menampilkan ${rows.length} riwayat terakhir.` : "";
     }
 
     async function openTraining(productType) {
@@ -1786,6 +1853,7 @@
         showAlert("dashAlert", "Sebagian data akun belum dapat dimuat dari server. Periksa koneksi Anda.", "warn");
       }
       renderAccessUI();
+      loadTestHistory(true);
     }
 
     async function handleRegister(event) {
