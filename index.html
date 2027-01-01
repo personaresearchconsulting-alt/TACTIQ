@@ -807,6 +807,8 @@
     .footer-divider { width: 1px; height: 28px; background: rgba(250, 244, 236, 0.25); }
     .footer-prc { font-family: var(--font-serif); font-size: 0.82rem; color: var(--ivory); }
     .footer-notes { display: flex; flex-wrap: wrap; gap: 18px; font-size: 0.8rem; color: rgba(250, 244, 236, 0.72); }
+    .footer-guides { width: 100%; display: flex; flex-wrap: wrap; gap: 8px 16px; padding-top: 12px; border-top: 1px solid rgba(250, 244, 236, 0.16); font-size: 0.74rem; color: rgba(250, 244, 236, 0.72); }
+    .footer-guides a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
 
     /* ================= MODAL ================= */
     .modal-backdrop {
@@ -1360,22 +1362,6 @@
         </div>
       </div>
     </section>
-  <!-- ================= PANDUAN LATIHAN UNTUK MESIN PENCARI ================= -->
-  <section aria-labelledby="tactiq-guides-title" style="background:#F3ECE2;border-top:1px solid #E4DCD0;padding:34px 0;">
-    <div class="container">
-      <h2 id="tactiq-guides-title" style="font-family:var(--font-serif);font-size:1.35rem;margin-bottom:8px;">Panduan Latihan Tes Online TACTIQ</h2>
-      <p style="color:var(--text-muted);max-width:820px;margin-bottom:14px;">TACTIQ bukan hanya latihan gambar hilang. TACTIQ CERMAT membahas latihan kecermatan berbasis angka, huruf, dan simbol. Latihan pengamatan gambar merupakan materi visual tersendiri, sedangkan TACTIQ KORAN berfokus pada kecepatan dan ketelitian berhitung. TACTIQ CERMAT dan TACTIQ KORAN adalah produk terpisah.</p>
-      <h3 style="font-size:1rem;margin:16px 0 8px;">Materi latihan kecermatan</h3>
-      <p style="color:var(--text-muted);max-width:820px;margin-bottom:14px;">Latihan angka membantu mengenali dan membandingkan susunan digit. Latihan huruf melatih pengamatan karakter, sedangkan latihan simbol menuntut ketelitian membedakan bentuk atau tanda. Materi gambar hilang melatih pengamatan pola visual. Baca panduan untuk memahami cakupan setiap jenis latihan.</p>
-      <nav aria-label="Panduan latihan TACTIQ" style="display:flex;flex-wrap:wrap;gap:12px 22px;">
-        <a href="/tes-kecermatan/" style="text-decoration:underline;font-weight:600;">Panduan Tes Kecermatan: Angka, Huruf &amp; Simbol</a>
-        <a href="/latihan-tes-kecermatan-polri/" style="text-decoration:underline;font-weight:600;">Panduan Latihan Tes Kecermatan POLRI</a>
-        <a href="/tes-gambar-hilang/" style="text-decoration:underline;font-weight:600;">Latihan Tes Gambar Hilang</a>
-        <a href="/tes-koran/" style="text-decoration:underline;font-weight:600;">Tes Koran Online dan Hitung Cepat</a>
-      </nav>
-    </div>
-  </section>
-
   </main>
 
   <!-- ================= FOOTER ================= -->
@@ -1393,6 +1379,12 @@
         <span>&bull;</span>
         <span>TACTIQ CERMAT &amp; TACTIQ KORAN dikelola terpisah</span>
       </div>
+      <nav class="footer-guides" aria-label="Panduan TACTIQ">
+        <a href="/tes-kecermatan/">Panduan Tes Kecermatan</a>
+        <a href="/latihan-tes-kecermatan-polri/">Panduan Tes Kecermatan POLRI</a>
+        <a href="/tes-gambar-hilang/">Panduan Gambar Hilang</a>
+        <a href="/tes-koran/">Panduan Tes Koran</a>
+      </nav>
     </div>
   </footer>
 
