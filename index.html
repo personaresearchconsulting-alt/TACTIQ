@@ -374,6 +374,19 @@
       border: 1px solid rgba(200, 155, 139, 0.24);
       border-radius: var(--radius-sm);
       padding: 12px;
+      cursor: pointer;
+      transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .preview-mini-box:hover {
+      background: rgba(255, 255, 255, 0.13);
+      border-color: rgba(223, 192, 180, 0.72);
+      transform: translateY(-2px);
+    }
+
+    .preview-mini-box:focus-visible {
+      outline: 2px solid #DFC0B4;
+      outline-offset: 3px;
     }
 
     .preview-mini-box strong {
@@ -945,11 +958,11 @@
             <h3>TACTIQ</h3>
             <p class="prc">by Persona Research &amp; Consulting</p>
             <div class="hero-preview-meta">
-              <div class="preview-mini-box">
+              <div class="preview-mini-box" role="button" tabindex="0" aria-label="Buka TACTIQ CERMAT" onclick="openTraining('cermat')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openTraining('cermat')}">
                 <strong>TACTIQ CERMAT</strong>
                 <span>Angka, Huruf, Simbol, &amp; Gambar (POLRI)</span>
               </div>
-              <div class="preview-mini-box">
+              <div class="preview-mini-box" role="button" tabindex="0" aria-label="Buka TACTIQ KORAN" onclick="openTraining('koran')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openTraining('koran')}">
                 <strong>TACTIQ KORAN</strong>
                 <span>Latihan Tes Koran &amp; Hitung Cepat</span>
               </div>
