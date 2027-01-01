@@ -679,9 +679,13 @@
     async function initPlatformSession() {
       const result = await tactiqSessionRequest("claim");
       if (!result.allowed) {
-        await tactiqClient.auth.signOut({ scope: "local" });
-        alert(result.error || "Akun TACTIQ sedang aktif di perangkat atau browser lain. Satu akun hanya dapat digunakan pada satu tempat dalam satu waktu.");
-        window.location.href = "/";
+        if (result.code === "SESSION_ACTIVE_ELSEWHERE" || result.status === 401) {
+          await tactiqClient.auth.signOut({ scope: "local" });
+          alert(result.error || "Akun TACTIQ sedang aktif di perangkat atau browser lain. Satu akun hanya dapat digunakan pada satu tempat dalam satu waktu.");
+          window.location.href = "/";
+        } else {
+          alert(result.error || "Pemeriksaan sesi belum berhasil. Periksa koneksi lalu muat ulang halaman.");
+        }
         return;
       }
       platformSessionHeartbeat = setInterval(async () => {
