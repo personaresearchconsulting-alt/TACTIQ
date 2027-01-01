@@ -332,7 +332,7 @@
       transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
     }
 
-    .test-card:hover {
+    .test-card:active, .test-card.is-opening {\n      border-color: var(--blush);\n      background-color: #fffaf6;\n      transform: scale(.995);\n    }\n\n    .test-card:hover {
       border-color: var(--blush);
       border-left-color: var(--navy);
       transform: translateY(-2px);
@@ -632,7 +632,7 @@ body { min-height:100vh; min-height:100svh; width:100%; }
       <nav class="header-nav" aria-label="Navigasi Utama">
         <button type="button" class="nav-btn active" id="nav-home" onclick="window.location.href='/platform/#beranda'">Beranda</button>
         <button type="button" class="nav-btn" id="nav-cermat" onclick="showView('cermat')">CERMAT</button>
-        <a class="nav-btn" href="#" onclick="openTest('koran'); return false;">KORAN</a>
+        <a class="nav-btn" href="#" onclick="openTest('koran', this); return false;">KORAN</a>
       </nav>
     </div>
   </header>
@@ -675,7 +675,7 @@ body { min-height:100vh; min-height:100svh; width:100%; }
         </div>
 
         <!-- KARTU TACTIQ KORAN -->
-        <a class="product-card" href="#" onclick="openTest('koran'); return false;">
+        <a class="product-card" href="#" onclick="openTest('koran', this); return false;">
           <div>
             <div class="card-meta">02 &middot; Hitung Cepat</div>
             <h2 class="card-title">TACTIQ KORAN</h2>
@@ -708,7 +708,7 @@ body { min-height:100vh; min-height:100svh; width:100%; }
       </div>
 
       <div class="test-grid">
-        <a class="test-card" href="#" onclick="openTest('angka'); return false;">
+        <a class="test-card" href="#" onclick="openTest('angka', this); return false;">
           <div>
             <div class="test-num">Tes 01</div>
             <h2 class="test-title">Tes Kecermatan Angka</h2>
@@ -722,7 +722,7 @@ body { min-height:100vh; min-height:100svh; width:100%; }
           </div>
         </a>
 
-        <a class="test-card" href="#" onclick="openTest('huruf'); return false;">
+        <a class="test-card" href="#" onclick="openTest('huruf', this); return false;">
           <div>
             <div class="test-num">Tes 02</div>
             <h2 class="test-title">Tes Kecermatan Huruf</h2>
@@ -736,7 +736,7 @@ body { min-height:100vh; min-height:100svh; width:100%; }
           </div>
         </a>
 
-        <a class="test-card" href="#" onclick="openTest('simbol'); return false;">
+        <a class="test-card" href="#" onclick="openTest('simbol', this); return false;">
           <div>
             <div class="test-num">Tes 03</div>
             <h2 class="test-title">Tes Kecermatan Simbol</h2>
@@ -750,7 +750,7 @@ body { min-height:100vh; min-height:100svh; width:100%; }
           </div>
         </a>
 
-        <a class="test-card" href="#" onclick="openTest('gambar'); return false;">
+        <a class="test-card" href="#" onclick="openTest('gambar', this); return false;">
           <div>
             <div class="test-num">Tes 04</div>
             <h2 class="test-title">Tes Kecermatan Gambar</h2>
