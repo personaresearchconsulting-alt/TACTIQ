@@ -1526,6 +1526,7 @@
         btn.classList.toggle("active", btn.getAttribute("data-nav") === viewName);
       });
       window.scrollTo({ top: 0, behavior: "smooth" });
+      if (viewName === "history") loadTestHistory(false);
     }
 
     function escapeHistoryText(value) {
