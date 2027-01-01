@@ -851,6 +851,40 @@
       .hero-preview-meta { grid-template-columns: 1fr; }
     }
   </style>
+<style id="tactiq-mobile-layout">
+@media (max-width: 720px) {
+  html, body { width:100%; max-width:100%; overflow-x:hidden; }
+  .container { width:100%; max-width:100%; padding-left:16px; padding-right:16px; }
+  .header-inner { min-height:62px; height:auto; padding-top:10px; padding-bottom:10px; gap:8px; }
+  .brand-link { min-width:0; gap:8px; }
+  .brand-name { font-size:.92rem; }
+  .brand-sub { font-size:.58rem; }
+  .hero-section { padding:36px 0 32px; }
+  .hero-grid, .detail-layout, .products-grid, .summary-strip { grid-template-columns:minmax(0,1fr); gap:22px; }
+  .hero-grid > *, .detail-layout > *, .products-grid > *, .summary-strip > * { min-width:0; }
+  .hero-title, h1 { font-size:clamp(1.75rem,7vw,2.35rem); line-height:1.2; overflow-wrap:anywhere; }
+  .hero-desc, .section-desc, p { overflow-wrap:anywhere; }
+  .hero-preview, .product-card, .detail-card, .form-card, .modal-box { max-width:100%; }
+  .hero-preview { padding:18px; }
+  .tactiq-svg-lockup { max-width:min(100%,360px); }
+  .products-grid { gap:14px; }
+  .product-card { padding:22px 18px; }
+  .detail-layout { gap:16px; }
+  .modal-backdrop { padding:12px; }
+  .modal-box { width:100%; padding:20px 16px; }
+  input, select, textarea { max-width:100%; min-width:0; font-size:16px; }
+  button, .nav-btn, .btn, .btn-primary, .btn-secondary { min-height:44px; }
+  .table-responsive { max-width:100%; overflow-x:auto; -webkit-overflow-scrolling:touch; }
+  .table-responsive table { min-width:640px; }
+  img, video, canvas, svg { max-width:100%; }
+}
+@media (max-width: 380px) {
+  .container { padding-left:12px; padding-right:12px; }
+  .hero-preview { padding:14px; }
+  .product-card { padding:18px 14px; }
+  .brand-name { font-size:.84rem; }
+}
+</style>
 </head>
 <body>
 
