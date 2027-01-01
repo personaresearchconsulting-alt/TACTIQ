@@ -641,7 +641,7 @@ body { min-height:100vh; min-height:100svh; width:100%; }
       <nav class="header-nav" aria-label="Navigasi Utama">
         <button type="button" class="nav-btn active" id="nav-home" onclick="window.location.href='/platform/#beranda'">Beranda</button>
         <button type="button" class="nav-btn" id="nav-cermat" onclick="showView('cermat')">CERMAT</button>
-        <a class="nav-btn" href="#" onclick="openTest('koran', this); return false;">KORAN</a>
+        <button type="button" class="nav-btn" id="nav-koran" onclick="showView('koran')">KORAN</button>
       </nav>
     </div>
   </header>
@@ -684,18 +684,18 @@ body { min-height:100vh; min-height:100svh; width:100%; }
         </div>
 
         <!-- KARTU TACTIQ KORAN -->
-        <a class="product-card" href="#" onclick="openTest('koran', this); return false;">
+        <a class="product-card" href="#koran" onclick="showView('koran'); return false;">
           <div>
             <div class="card-meta">02 &middot; Hitung Cepat</div>
             <h2 class="card-title">TACTIQ KORAN</h2>
             <p class="card-desc">
-              Platform latihan tes hitung cepat atau tes koran digital. Dilengkapi 20 lajur otomatis berdurasi 3 menit per lajur, grafik stamina, serta laporan evaluasi PDF.
+              Folder latihan tes koran dan hitung cepat digital. Pilih modul latihan yang ingin dibuka.
             </p>
           </div>
           <div class="card-footer">
-            <span class="card-info">1 Modul Tes</span>
+            <span class="card-info">2 Folder Modul</span>
             <span class="btn-primary">
-              Mulai Tes <span aria-hidden="true">&rarr;</span>
+              Buka Folder <span aria-hidden="true">&rarr;</span>
             </span>
           </div>
         </a>
@@ -772,6 +772,51 @@ body { min-height:100vh; min-height:100svh; width:100%; }
             <span>Mulai Tes &rarr;</span>
           </div>
         </a>
+      </div>
+    </section>
+
+    <!-- SUBMENU TACTIQ KORAN -->
+    <section id="view-koran" class="view-section" aria-labelledby="heading-koran">
+      <button type="button" class="btn-back" onclick="window.location.href='/platform/#beranda'">
+        <span aria-hidden="true">&larr;</span> Kembali ke Beranda
+      </button>
+
+      <div class="submenu-header">
+        <div class="section-label">TACTIQ KORAN</div>
+        <h1 id="heading-koran" class="section-title">Pilih Folder Latihan</h1>
+        <p class="submenu-desc">
+          Pilih jenis latihan hitung cepat yang ingin digunakan.
+        </p>
+      </div>
+
+      <div class="test-grid">
+        <a class="test-card" href="#" onclick="openTest('koran', this); return false;">
+          <div>
+            <div class="test-num">Folder 01</div>
+            <h2 class="test-title">Tes Koran</h2>
+            <p class="test-desc">
+              Latihan tes koran digital dengan 20 lajur otomatis, pengaturan waktu, dan evaluasi hasil latihan.
+            </p>
+          </div>
+          <div class="test-action">
+            <span class="test-tag">Modul tersedia</span>
+            <span>Buka Tes &rarr;</span>
+          </div>
+        </a>
+
+        <div class="test-card" aria-label="Folder Tes Hitung Cepat disiapkan">
+          <div>
+            <div class="test-num">Folder 02</div>
+            <h2 class="test-title">Tes Hitung Cepat</h2>
+            <p class="test-desc">
+              Folder modul Tes Hitung Cepat telah disiapkan. Soal HTML akan ditambahkan kemudian.
+            </p>
+          </div>
+          <div class="test-action">
+            <span class="test-tag">Folder disiapkan</span>
+            <span>Soal menyusul</span>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -898,7 +943,7 @@ body { min-height:100vh; min-height:100svh; width:100%; }
   </script>
   <script>
     function showView(viewName) {
-      var targetName = viewName === 'cermat' ? 'cermat' : 'home';
+      var targetName = ['cermat', 'koran'].includes(viewName) ? viewName : 'home';
       var targetView = document.getElementById('view-' + targetName);
 
       if (!targetView) {
@@ -914,7 +959,7 @@ body { min-height:100vh; min-height:100svh; width:100%; }
         button.classList.remove('active');
       });
 
-      var activeNav = document.getElementById(targetName === 'home' ? 'nav-home' : 'nav-cermat');
+      var activeNav = document.getElementById(targetName === 'home' ? 'nav-home' : targetName === 'koran' ? 'nav-koran' : 'nav-cermat');
       if (activeNav) activeNav.classList.add('active');
 
       if (history.replaceState) {
@@ -929,7 +974,7 @@ body { min-height:100vh; min-height:100svh; width:100%; }
       if (route === '#cermat') {
         showView('cermat');
       } else if (route === '#koran') {
-        openTest('koran');
+        showView('koran');
       } else if (route.startsWith('#test-')) {
         // Pulihkan modul latihan yang sedang dibuka setelah halaman di-refresh.
         var savedTest = route.slice(6);
