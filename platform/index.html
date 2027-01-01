@@ -804,10 +804,16 @@
       if (route === '#cermat') {
         showView('cermat');
       } else if (route === '#koran') {
-        // Buka hanya modul KORAN, bukan menu gabungan.
         openTest('koran');
+      } else if (route.startsWith('#test-')) {
+        // Pulihkan modul latihan yang sedang dibuka setelah halaman di-refresh.
+        var savedTest = route.slice(6);
+        if (['angka', 'huruf', 'simbol', 'gambar', 'koran'].includes(savedTest)) {
+          openTest(savedTest);
+        } else {
+          showView('home');
+        }
       } else {
-        // Tanpa rute produk, selalu tampilkan beranda utama.
         showView('home');
       }
     })();
