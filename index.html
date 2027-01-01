@@ -1830,6 +1830,9 @@
             currentUser = null; currentProfile = null; userEntitlements = [];
             updateAuthVisibility();
           }
+          if (sessionCheck.code === "SESSION_ACTIVE_ELSEWHERE") {
+            return showAlert("loginAlert", "Akun TACTIQ ini masih terdeteksi aktif di perangkat atau browser lain. Jika Anda sudah menutup TACTIQ di perangkat sebelumnya, tunggu maksimal 2 menit sebelum mencoba login kembali.", "warn");
+          }
           return showAlert("loginAlert", sessionCheck.error || "Pemeriksaan sesi belum berhasil. Periksa koneksi lalu coba kembali.", "error");
         }
         currentUser = data.user; updateAuthVisibility(); startTactiqSessionHeartbeat(); await refreshUserData(); navigate("dashboard");
@@ -1870,7 +1873,11 @@
             navigate("login");
           }
           await loadPublicCatalog();
-          showAlert("loginAlert", sessionCheck.error || "Pemeriksaan sesi belum berhasil. Periksa koneksi lalu muat ulang halaman.", "error");
+          if (sessionCheck.code === "SESSION_ACTIVE_ELSEWHERE") {
+            showAlert("loginAlert", "Akun TACTIQ ini masih terdeteksi aktif di perangkat atau browser lain. Jika Anda sudah menutup TACTIQ di perangkat sebelumnya, tunggu maksimal 2 menit sebelum mencoba login kembali.", "warn");
+          } else {
+            showAlert("loginAlert", sessionCheck.error || "Pemeriksaan sesi belum berhasil. Periksa koneksi lalu muat ulang halaman.", "error");
+          }
         }
       } else {
         await loadPublicCatalog();
