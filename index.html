@@ -1489,8 +1489,8 @@
           return;
         }
 
-        // Satu halaman menu untuk memilih modul CERMAT atau KORAN.
-        window.location.href = "/platform/";
+        // Arahkan langsung ke ruang produk yang dipilih.
+        window.location.href = productType === "cermat" ? "/platform/#cermat" : "/platform/#koran";
       } catch (err) {
         openModal("Pemeriksaan Akses Gagal", "Status akses belum dapat diverifikasi dari server. Periksa koneksi internet lalu coba kembali.", false);
       }
