@@ -1825,10 +1825,12 @@
         if (error) return showAlert("loginAlert", error.message || "Email atau password tidak sesuai.", "error");
         const sessionCheck = await requestTactiqSession("claim");
         if (!sessionCheck.allowed) {
-          await supabaseClient.auth.signOut({ scope: "local" });
-          currentUser = null; currentProfile = null; userEntitlements = [];
-          updateAuthVisibility();
-          return showAlert("loginAlert", sessionCheck.error || "Akun TACTIQ sedang aktif di perangkat atau browser lain. Satu akun hanya dapat digunakan pada satu tempat dalam satu waktu.", "error");
+          if (sessionCheck.code === "SESSION_ACTIVE_ELSEWHERE" || sessionCheck.status === 401) {
+            await supabaseClient.auth.signOut({ scope: "local" });
+            currentUser = null; currentProfile = null; userEntitlements = [];
+            updateAuthVisibility();
+          }
+          return showAlert("loginAlert", sessionCheck.error || "Pemeriksaan sesi belum berhasil. Periksa koneksi lalu coba kembali.", "error");
         }
         currentUser = data.user; updateAuthVisibility(); startTactiqSessionHeartbeat(); await refreshUserData(); navigate("dashboard");
       } catch (err) {
@@ -1861,12 +1863,14 @@
           startTactiqSessionHeartbeat();
           await Promise.all([loadPublicCatalog(), refreshUserData()]);
         } else {
-          await supabaseClient.auth.signOut({ scope: "local" });
-          currentUser = null;
-          updateAuthVisibility();
+          if (sessionCheck.code === "SESSION_ACTIVE_ELSEWHERE" || sessionCheck.status === 401) {
+            await supabaseClient.auth.signOut({ scope: "local" });
+            currentUser = null;
+            updateAuthVisibility();
+            navigate("login");
+          }
           await loadPublicCatalog();
-          navigate("login");
-          showAlert("loginAlert", sessionCheck.error || "Akun TACTIQ sedang aktif di perangkat atau browser lain. Satu akun hanya dapat digunakan pada satu tempat dalam satu waktu.", "error");
+          showAlert("loginAlert", sessionCheck.error || "Pemeriksaan sesi belum berhasil. Periksa koneksi lalu muat ulang halaman.", "error");
         }
       } else {
         await loadPublicCatalog();
