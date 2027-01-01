@@ -1045,6 +1045,7 @@
               </div>
             </div>
             <button type="submit" id="loginSubmitBtn" class="btn btn-navy btn-full">Masuk</button>
+            <p class="auth-register-hint" style="margin:14px 0 0;text-align:center;font-size:13px;color:var(--muted);">Belum punya akun TACTIQ? <button type="button" onclick="navigate(\'register\')" style="border:0;background:none;padding:0;color:var(--navy);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer;">Daftar terlebih dahulu</button>.</p>
           </form>
         </div>
       </div>
@@ -1822,7 +1823,7 @@
       btn.disabled = true; btn.textContent = "Memeriksa...";
       try {
         const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
-        if (error) return showAlert("loginAlert", error.message || "Email atau password tidak sesuai.", "error");
+        if (error) return showAlert("loginAlert", "Login belum berhasil. Periksa kembali email dan password. Jika belum memiliki akun TACTIQ, silakan pilih tab Daftar untuk registrasi terlebih dahulu.", "error");
         const sessionCheck = await requestTactiqSession("claim");
         if (!sessionCheck.allowed) {
           if (sessionCheck.code === "SESSION_ACTIVE_ELSEWHERE" || sessionCheck.status === 401) {
