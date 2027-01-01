@@ -627,6 +627,8 @@
       padding: 12px 14px;
       border-radius: var(--radius-sm);
       font-size: 0.86rem;
+      line-height: 1.6;
+      white-space: pre-line;
       margin-bottom: 16px;
       border: 1px solid transparent;
     }
@@ -1813,7 +1815,11 @@
         if (data.session && data.user) {
           currentUser = data.user; updateAuthVisibility(); await refreshUserData(); navigate("dashboard");
         } else {
-          showAlert("registerAlert", "Pendaftaran berhasil. Silakan periksa email Anda untuk melakukan konfirmasi sebelum login.", "info");
+          showAlert(
+            "registerAlert",
+            "PENDAFTARAN BERHASIL!\n\nKami telah mengirim email konfirmasi ke " + email + ".\n\nLangkah selanjutnya:\n1. Buka kotak masuk email Anda.\n2. Cari email dari TACTIQ. Jika tidak ada, periksa folder Spam atau Promosi.\n3. Tekan tombol KONFIRMASI EMAIL di dalam pesan tersebut.\n\nAkun belum dapat digunakan sebelum email dikonfirmasi. Setelah berhasil, kembali ke tactiq.web.id dan login menggunakan email serta password yang telah didaftarkan.",
+            "info"
+          );
           document.getElementById("registerForm").reset();
         }
       } catch (err) {
