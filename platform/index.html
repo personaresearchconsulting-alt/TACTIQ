@@ -644,7 +644,7 @@ body { min-height:100vh; min-height:100svh; width:100%; }
   <!-- HEADER -->
   <header class="site-header">
     <div class="header-inner">
-      <a class="brand-link" href="#beranda" onclick="window.location.href='/platform/#beranda'; return false;" aria-label="Beranda TACTIQ">
+      <a class="brand-link" href="#beranda" onclick="showView('home'); return false;" aria-label="Beranda TACTIQ">
         <div class="brand-logo-wrap" style="color:#FAF4EC;">
           <svg width="60" height="34" aria-hidden="true">
             <use href="#tq-mark"></use>
@@ -655,7 +655,7 @@ body { min-height:100vh; min-height:100svh; width:100%; }
       </a>
 
       <nav class="header-nav" aria-label="Navigasi Utama">
-        <button type="button" class="nav-btn active" id="nav-home" onclick="window.location.href='/platform/#beranda'">Beranda</button>
+        <button type="button" class="nav-btn active" id="nav-home" onclick="showView('home')">Beranda</button>
         <button type="button" class="nav-btn" id="nav-cermat" onclick="showView('cermat')">CERMAT</button>
         <button type="button" class="nav-btn" id="nav-koran" onclick="showView('koran')">KORAN</button>
       </nav>
@@ -720,7 +720,7 @@ body { min-height:100vh; min-height:100svh; width:100%; }
 
     <!-- SUBMENU TACTIQ CERMAT -->
     <section id="view-cermat" class="view-section" aria-labelledby="heading-cermat">
-      <button type="button" class="btn-back" onclick="window.location.href='/platform/#beranda'">
+      <button type="button" class="btn-back" onclick="showView('home')">
         <span aria-hidden="true">&larr;</span> Kembali ke Beranda
       </button>
 
@@ -793,7 +793,7 @@ body { min-height:100vh; min-height:100svh; width:100%; }
 
     <!-- SUBMENU TACTIQ KORAN -->
     <section id="view-koran" class="view-section" aria-labelledby="heading-koran">
-      <button type="button" class="btn-back" onclick="window.location.href='/platform/#beranda'">
+      <button type="button" class="btn-back" onclick="showView('home')">
         <span aria-hidden="true">&larr;</span> Kembali ke Beranda
       </button>
 
@@ -838,6 +838,32 @@ body { min-height:100vh; min-height:100svh; width:100%; }
 
   </main>
 
+
+  <style id="tactiq-loading-style">
+    #tactiq-loading {
+      position: fixed; inset: 0; z-index: 9999;
+      display: none; align-items: center; justify-content: center;
+      padding: 24px; background: rgba(8,27,51,.58);
+      backdrop-filter: blur(2px);
+    }
+    #tactiq-loading.is-visible { display: flex; }
+    #tactiq-loading .loading-panel {
+      width: min(100%, 320px); padding: 26px 22px;
+      border-radius: 12px; background: #FAF4EC; color: #081B33;
+      text-align: center; box-shadow: 0 14px 40px rgba(0,0,0,.2);
+      font: 600 14px/1.5 Inter, Arial, sans-serif;
+    }
+    #tactiq-loading .loading-spinner {
+      width: 34px; height: 34px; margin: 0 auto 14px;
+      border: 3px solid #DFD2C3; border-top-color: #081B33;
+      border-radius: 50%; animation: tactiq-spin .8s linear infinite;
+    }
+    @keyframes tactiq-spin { to { transform: rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) {
+      #tactiq-loading .loading-spinner { animation-duration: 1.8s; }
+    }
+  </style>
+
   <!-- FOOTER -->
   <footer class="site-footer">
     <div class="footer-inner">
@@ -845,6 +871,14 @@ body { min-height:100vh; min-height:100svh; width:100%; }
       <div>Latihan Tes Kecermatan Digital &middot; &copy; 2027</div>
     </div>
   </footer>
+
+  <div id="tactiq-loading" role="status" aria-live="polite" aria-hidden="true">
+    <div class="loading-panel">
+      <div class="loading-spinner" aria-hidden="true"></div>
+      <div>Menyiapkan latihan…</div>
+      <div style="font-size:12px;font-weight:400;margin-top:5px;color:#526071">Mohon tunggu, latihan sedang dibuka.</div>
+    </div>
+  </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
@@ -903,10 +937,26 @@ body { min-height:100vh; min-height:100svh; width:100%; }
       }, 25000);
     }
 
+    function showTactiqLoading() {
+      const panel = document.getElementById("tactiq-loading");
+      if (panel) {
+        panel.classList.add("is-visible");
+        panel.setAttribute("aria-hidden", "false");
+      }
+    }
+    function hideTactiqLoading() {
+      const panel = document.getElementById("tactiq-loading");
+      if (panel) {
+        panel.classList.remove("is-visible");
+        panel.setAttribute("aria-hidden", "true");
+      }
+    }
+
     let tactiqOpeningTest = false;
     async function openTest(file, trigger) {
       if (tactiqOpeningTest) return;
       tactiqOpeningTest = true;
+      showTactiqLoading();
       if (trigger && trigger.classList) { trigger.classList.add("is-opening"); trigger.setAttribute("aria-busy", "true"); }
       try {
         const { data: { session }, error: sessionError } =
@@ -914,6 +964,7 @@ body { min-height:100vh; min-height:100svh; width:100%; }
 
         if (sessionError || !session) {
           alert("Silakan login terlebih dahulu untuk membuka latihan.");
+          hideTactiqLoading();
           window.location.href = "/";
           tactiqOpeningTest = false;
           return;
@@ -938,6 +989,7 @@ body { min-height:100vh; min-height:100svh; width:100%; }
             const result = await response.json();
             if (result && result.error) message = result.error;
           } catch (_) {}
+          hideTactiqLoading();
           alert(message);
           tactiqOpeningTest = false;
           if (trigger && trigger.classList) { trigger.classList.remove("is-opening"); trigger.removeAttribute("aria-busy"); }
@@ -950,6 +1002,7 @@ body { min-height:100vh; min-height:100svh; width:100%; }
         document.close();
       } catch (error) {
         console.error("TACTIQ openTest:", error);
+        hideTactiqLoading();
         alert("Tidak dapat membuka latihan. Periksa koneksi internet lalu coba lagi.");
         tactiqOpeningTest = false;
         if (trigger && trigger.classList) { trigger.classList.remove("is-opening"); trigger.removeAttribute("aria-busy"); }
