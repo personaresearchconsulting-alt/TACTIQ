@@ -130,19 +130,19 @@ footer{background:#fff;padding:10px;text-align:center;font-size:11px;font-weight
  </div>
 </div>
 <script>
-const TACTIQ_SUPABASE_URL="https://tuxhfenumdunrkuykbik.supabase.co";
-const TACTIQ_SUPABASE_KEY="sb_publishable_Ik4wSXCKR_aISkAy7W1pTw_b6-m3iXe";
-const tactiqClient=window.supabase.createClient(TACTIQ_SUPABASE_URL,TACTIQ_SUPABASE_KEY);
+const HC_SUPABASE_URL="https://tuxhfenumdunrkuykbik.supabase.co";
+const HC_SUPABASE_KEY="sb_publishable_Ik4wSXCKR_aISkAy7W1pTw_b6-m3iXe";
+const hcSupabaseClient=window.supabase.createClient(HC_SUPABASE_URL,HC_SUPABASE_KEY);
 async function handleLoginAndStart(){
  const msg=document.getElementById("login-msg"),btn=document.getElementById("btn-login-submit");
  btn.disabled=true;btn.innerText="MEMERIKSA AKSES TACTIQ...";
  msg.style.display="none";
  try{
-  const {data:{session},error}=await tactiqClient.auth.getSession();
+  const {data:{session},error}=await hcSupabaseClient.auth.getSession();
   if(error||!session)throw new Error("Sesi TACTIQ tidak ditemukan. Kembali ke menu dan login ulang.");
-  const response=await fetch(TACTIQ_SUPABASE_URL+"/functions/v1/open-test",{
+  const response=await fetch(HC_SUPABASE_URL+"/functions/v1/open-test",{
    method:"POST",
-   headers:{"Content-Type":"application/json","apikey":TACTIQ_SUPABASE_KEY,"Authorization":"Bearer "+session.access_token},
+   headers:{"Content-Type":"application/json","apikey":HC_SUPABASE_KEY,"Authorization":"Bearer "+session.access_token},
    body:JSON.stringify({file:"hitung-cepat",action:"check"}),
    cache:"no-store"
   });
