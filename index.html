@@ -1757,7 +1757,7 @@
             const accuracy = row.accuracy == null ? val(row.score) : val(row.accuracy) + "%";
             return `
               <div style="padding:14px 20px;border-bottom:1px solid var(--cream);display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;">
-                <div><strong>${escapeHistoryText(row.module || "Latihan")}</strong><div class="text-muted" style="font-size:.82rem;">${formatHistoryDate(row.completed_at)}</div></div>
+                <div><strong>${escapeHistoryText(row.module || "Latihan")}</strong><div class="text-muted" style="font-size:.82rem;">${formatHistoryDate(row.completed_at)}</div>${row.details && row.details.summary ? `<div class="text-muted" style="font-size:.78rem;margin-top:4px;max-width:420px;">${escapeHistoryText(row.details.summary)}</div>` : ""}</div>
                 <div style="text-align:right;"><strong>${accuracy}</strong><div class="text-muted" style="font-size:.82rem;">${escapeHistoryText(String(row.product || "").toUpperCase())}</div></div>
               </div>`;
           }).join("") : `
@@ -1768,7 +1768,7 @@
           const details = row.details && typeof row.details === "object" ? row.details : {};
           return `<tr>
             <td>${formatHistoryDate(row.completed_at)}</td>
-            <td>${escapeHistoryText(String(row.product || "").toUpperCase())} · ${escapeHistoryText(row.module || "Latihan")}</td>
+            <td>${escapeHistoryText(String(row.product || "").toUpperCase())} · ${escapeHistoryText(row.module || "Latihan")}${details.summary ? `<div class="text-muted" style="font-size:.78rem;margin-top:4px;max-width:360px;white-space:normal;">${escapeHistoryText(details.summary)}</div>` : ""}</td>
             <td>${val(row.total_count)}</td>
             <td>${val(row.correct_count)}</td>
             <td>${val(row.incorrect_count)}</td>
