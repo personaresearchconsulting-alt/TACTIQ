@@ -1742,6 +1742,9 @@
       try {
         const saved = JSON.parse(localStorage.getItem(storageKey) || "[]");
         rows = Array.isArray(saved) ? saved : [];
+        const cleaned = rows.filter(row => !(row.module === "Tes Hitung Cepat" && !Number.isFinite(Number(row.total_count)) && String(row.result_text || "").length > 1000));
+        if (cleaned.length !== rows.length) localStorage.setItem(storageKey, JSON.stringify(cleaned));
+        rows = cleaned;
       } catch (error) { console.error("TACTIQ local history:", error); }
       rows.sort((a, b) => new Date(b.completed_at || 0) - new Date(a.completed_at || 0));
       rows = rows.slice(0, previewOnly ? 5 : 100);
