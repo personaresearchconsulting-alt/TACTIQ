@@ -1531,8 +1531,10 @@
                 <tr>
                   <th>Tanggal &amp; Waktu</th>
                   <th>Jenis Latihan</th>
-                  <th>Total Kerja</th>
+                  <th>Total</th>
+                  <th>Benar</th>
                   <th>Salah</th>
+                  <th>Skor</th>
                   <th>Akurasi</th>
                   <th>PANKER</th>
                   <th>JANKER</th>
@@ -1740,31 +1742,34 @@
       if (!target) return;
       const empty = document.getElementById("historyEmptyState");
       const storageKey = "tactiq_history_v1:" + currentUser.id;
+      const numericFields = ["score","correct_count","incorrect_count","total_count","accuracy","panker","janker","hanker","tianker"];
       let rows = [];
       try {
         const saved = JSON.parse(localStorage.getItem(storageKey) || "[]");
         rows = Array.isArray(saved) ? saved.filter(row => row && typeof row === "object") : [];
-        rows = rows.filter(row => String(row.result_text || "").length <= 1000);
+        rows = rows.filter(row => numericFields.some(key => row[key] !== null && row[key] !== undefined && row[key] !== "" && Number.isFinite(Number(row[key]))));
         rows.forEach(row => { delete row.result_text; });
         localStorage.setItem(storageKey, JSON.stringify(rows));
       } catch (error) { console.error("TACTIQ local history:", error); }
       rows.sort((a, b) => new Date(b.completed_at || 0) - new Date(a.completed_at || 0));
       rows = rows.slice(0, previewOnly ? 5 : 100);
+      const val = value => value == null || value === "" ? "-" : escapeHistoryText(value);
       if (previewOnly) {
         target.innerHTML = rows.length ? rows.map(row => `
           <div style="padding:14px 20px;border-bottom:1px solid var(--cream);display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;">
             <div><strong>${escapeHistoryText(row.module || "Latihan")}</strong><div class="text-muted" style="font-size:.82rem;">${formatHistoryDate(row.completed_at)}</div></div>
-            <div style="text-align:right;"><strong>${row.accuracy == null ? (row.score == null ? "-" : escapeHistoryText(row.score)) : escapeHistoryText(row.accuracy) + "%"}</strong><div class="text-muted" style="font-size:.82rem;">${escapeHistoryText(row.product || "")}</div></div>
+            <div style="text-align:right;"><strong>${row.accuracy == null ? val(row.score) : val(row.accuracy) + "%"}</strong><div class="text-muted" style="font-size:.82rem;">${escapeHistoryText(row.product || "")}</div></div>
           </div>`).join("") : `
           <div class="empty-state"><div class="empty-icon">0</div><h3>Belum Ada Riwayat Latihan</h3><p>Hasil tes yang sudah selesai akan tersimpan di browser ini.</p></div>`;
         return;
       }
-      const val = value => value == null || value === "" ? "-" : escapeHistoryText(value);
       target.innerHTML = rows.map(row => `<tr>
         <td>${formatHistoryDate(row.completed_at)}</td>
         <td>${escapeHistoryText(String(row.product || "").toUpperCase())} · ${escapeHistoryText(row.module || "Latihan")}</td>
         <td>${val(row.total_count)}</td>
+        <td>${val(row.correct_count)}</td>
         <td>${val(row.incorrect_count)}</td>
+        <td>${val(row.score)}</td>
         <td>${row.accuracy == null ? "-" : val(row.accuracy) + "%"}</td>
         <td>${val(row.panker)}</td>
         <td>${val(row.janker)}</td>
