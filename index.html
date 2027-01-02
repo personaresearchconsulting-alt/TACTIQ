@@ -1749,17 +1749,24 @@
         target.innerHTML = rows.length ? rows.map(row => `
           <div style="padding:14px 20px;border-bottom:1px solid var(--cream);display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;">
             <div><strong>${escapeHistoryText(row.module || "Latihan")}</strong><div class="text-muted" style="font-size:.82rem;">${formatHistoryDate(row.completed_at)}</div></div>
-            <div style="text-align:right;"><strong>${row.score == null ? "Tersimpan" : escapeHistoryText(row.score)}</strong><div class="text-muted" style="font-size:.82rem;">${escapeHistoryText(row.product || "")}</div></div>
+            <div style="text-align:right;"><strong>${row.accuracy == null ? (row.score == null ? "-" : escapeHistoryText(row.score)) : escapeHistoryText(row.accuracy) + "%"}</strong><div class="text-muted" style="font-size:.82rem;">${escapeHistoryText(row.product || "")}</div></div>
           </div>`).join("") : `
           <div class="empty-state"><div class="empty-icon">0</div><h3>Belum Ada Riwayat Latihan</h3><p>Hasil tes yang sudah selesai akan tersimpan di browser ini.</p></div>`;
         return;
       }
       target.innerHTML = rows.map(row => {
-        const detail = row.result_text ? escapeHistoryText(row.result_text).replace(/\n/g, "<br>") : "-";
-        return `<tr><td>${formatHistoryDate(row.completed_at)}</td>
+        const correct = row.correct_count == null ? "-" : escapeHistoryText(row.correct_count);
+        const incorrect = row.incorrect_count == null ? "-" : escapeHistoryText(row.incorrect_count);
+        const accuracy = row.accuracy == null ? "-" : escapeHistoryText(row.accuracy) + "%";
+        return `<tr>
+          <td>${formatHistoryDate(row.completed_at)}</td>
           <td>${escapeHistoryText(String(row.product || "").toUpperCase())} · ${escapeHistoryText(row.module || "Latihan")}</td>
           <td>${row.score == null ? "-" : escapeHistoryText(row.score)}</td>
-          <td colspan="2" style="max-width:360px;white-space:normal;">${detail}</td><td>-</td><td>-</td></tr>`;
+          <td>${correct} / ${incorrect}${row.total_count == null ? "" : " (" + escapeHistoryText(row.total_count) + " soal)"}</td>
+          <td>${row.speed_label ? escapeHistoryText(row.speed_label) : "-"}</td>
+          <td>${accuracy}</td>
+          <td style="max-width:260px;white-space:normal;">${row.result_text ? escapeHistoryText(row.result_text) : "-"}</td>
+        </tr>`;
       }).join("");
       if (empty) empty.style.display = rows.length ? "none" : "block";
       if (status) status.textContent = rows.length ? `Menampilkan ${rows.length} riwayat tersimpan di browser ini.` : "Belum ada hasil tes yang tersimpan di browser ini.";
