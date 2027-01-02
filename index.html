@@ -1731,50 +1731,38 @@
       return Math.floor(n / 60) + " m " + (n % 60) + " d";
     }
 
-    async function loadTestHistory(previewOnly = false) {
-      if (!supabaseClient || !currentUser) return;
+    function loadTestHistory(previewOnly = false) {
+      if (!currentUser) return;
       const target = document.getElementById(previewOnly ? "dashHistoryContainer" : "historyTableBody");
       const status = document.getElementById("historyLoadStatus");
       if (!target) return;
-      if (!previewOnly && status) status.textContent = "Memuat riwayat latihan...";
-      const { data, error } = await supabaseClient
-        .from("tactiq_test_results")
-        .select("id,product,module,completed_at,duration_seconds,score,correct_count,incorrect_count,total_count,accuracy")
-        .eq("user_id", currentUser.id)
-        .order("completed_at", { ascending: false })
-        .limit(previewOnly ? 5 : 100);
-      if (error) {
-        console.error("TACTIQ history:", error);
-        if (!previewOnly && status) status.textContent = "Riwayat belum dapat dimuat. Silakan coba lagi.";
-        return;
-      }
-      const rows = Array.isArray(data) ? data : [];
       const empty = document.getElementById("historyEmptyState");
+      const storageKey = "tactiq_history_v1:" + currentUser.id;
+      let rows = [];
+      try {
+        const saved = JSON.parse(localStorage.getItem(storageKey) || "[]");
+        rows = Array.isArray(saved) ? saved : [];
+      } catch (error) { console.error("TACTIQ local history:", error); }
+      rows.sort((a, b) => new Date(b.completed_at || 0) - new Date(a.completed_at || 0));
+      rows = rows.slice(0, previewOnly ? 5 : 100);
       if (previewOnly) {
         target.innerHTML = rows.length ? rows.map(row => `
           <div style="padding:14px 20px;border-bottom:1px solid var(--cream);display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;">
-            <div><strong>${escapeHistoryText(row.module)}</strong><div class="text-muted" style="font-size:.82rem;">${formatHistoryDate(row.completed_at)}</div></div>
-            <div style="text-align:right;"><strong>${row.score == null ? "-" : escapeHistoryText(row.score)}</strong><div class="text-muted" style="font-size:.82rem;">Akurasi ${row.accuracy == null ? "-" : escapeHistoryText(row.accuracy) + "%"}</div></div>
+            <div><strong>${escapeHistoryText(row.module || "Latihan")}</strong><div class="text-muted" style="font-size:.82rem;">${formatHistoryDate(row.completed_at)}</div></div>
+            <div style="text-align:right;"><strong>${row.score == null ? "Tersimpan" : escapeHistoryText(row.score)}</strong><div class="text-muted" style="font-size:.82rem;">${escapeHistoryText(row.product || "")}</div></div>
           </div>`).join("") : `
-          <div class="empty-state"><div class="empty-icon">0</div><h3>Belum Ada Riwayat Latihan</h3><p>Hasil tes yang sudah tersimpan akan muncul di sini.</p></div>`;
+          <div class="empty-state"><div class="empty-icon">0</div><h3>Belum Ada Riwayat Latihan</h3><p>Hasil tes yang sudah selesai akan tersimpan di browser ini.</p></div>`;
         return;
       }
       target.innerHTML = rows.map(row => {
-        const total = row.total_count == null ? "-" : escapeHistoryText(row.total_count);
-        const correct = row.correct_count == null ? "-" : escapeHistoryText(row.correct_count);
-        const incorrect = row.incorrect_count == null ? "-" : escapeHistoryText(row.incorrect_count);
-        const speed = formatHistoryDuration(row.duration_seconds);
-        const accuracy = row.accuracy == null ? "-" : escapeHistoryText(row.accuracy) + "%";
-        return `<tr>
-          <td>${formatHistoryDate(row.completed_at)}</td>
-          <td>${escapeHistoryText(String(row.product || "").toUpperCase())} · ${escapeHistoryText(row.module)}</td>
+        const detail = row.result_text ? escapeHistoryText(row.result_text).replace(/\n/g, "<br>") : "-";
+        return `<tr><td>${formatHistoryDate(row.completed_at)}</td>
+          <td>${escapeHistoryText(String(row.product || "").toUpperCase())} · ${escapeHistoryText(row.module || "Latihan")}</td>
           <td>${row.score == null ? "-" : escapeHistoryText(row.score)}</td>
-          <td>${correct} / ${incorrect} <span class="text-muted">(${total} soal)</span></td>
-          <td>${speed}</td><td>${accuracy}</td><td>-</td>
-        </tr>`;
+          <td colspan="2" style="max-width:360px;white-space:normal;">${detail}</td><td>-</td><td>-</td></tr>`;
       }).join("");
       if (empty) empty.style.display = rows.length ? "none" : "block";
-      if (status) status.textContent = rows.length ? `Menampilkan ${rows.length} riwayat terakhir.` : "";
+      if (status) status.textContent = rows.length ? `Menampilkan ${rows.length} riwayat tersimpan di browser ini.` : "Belum ada hasil tes yang tersimpan di browser ini.";
     }
 
     async function openTraining(productType) {
