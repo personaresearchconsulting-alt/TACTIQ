@@ -348,6 +348,22 @@
       box-shadow: 0 8px 22px rgba(8, 27, 51, 0.05);
     }
 
+    /* Hindari efek hover yang menetap setelah sentuhan pertama di layar sentuh. */
+    @media (hover: none), (pointer: coarse) {
+      .test-card:hover {
+        border-color: var(--border);
+        border-left-color: var(--navy);
+        transform: none;
+        box-shadow: none;
+      }
+      .test-card:active,
+      .test-card.is-opening {
+        border-color: var(--blush);
+        background-color: #fffaf6;
+        transform: scale(.995);
+      }
+    }
+
     .test-num {
       font-size: 11px;
       font-weight: 700;
