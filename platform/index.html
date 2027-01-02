@@ -793,7 +793,7 @@ body { min-height:100vh; min-height:100svh; width:100%; }
 
     <!-- SUBMENU TACTIQ KORAN -->
     <section id="view-koran" class="view-section" aria-labelledby="heading-koran">
-      <button type="button" class="btn-back" onclick="showView('home')">
+      <button type="button" class="btn-back" onclick="window.location.href='https://tactiq.web.id/'">
         <span aria-hidden="true">&larr;</span> Kembali ke Beranda
       </button>
 
@@ -806,7 +806,7 @@ body { min-height:100vh; min-height:100svh; width:100%; }
       </div>
 
       <div class="test-grid">
-        <a class="test-card" href="#" onclick="openTest('koran', this); return false;">
+        <a class="test-card" href="#" onpointerup="if (event.pointerType === 'touch') { event.preventDefault(); openTest('koran', this); }" onclick="openTest('koran', this); return false;">
           <div>
             <div class="test-num">Folder 01</div>
             <h2 class="test-title">Tes Koran</h2>
