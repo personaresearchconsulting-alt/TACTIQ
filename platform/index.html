@@ -820,19 +820,19 @@ body { min-height:100vh; min-height:100svh; width:100%; }
           </div>
         </a>
 
-        <div class="test-card" aria-label="Folder Tes Hitung Cepat disiapkan">
+        <a class="test-card" href="#" onpointerup="if (event.pointerType === 'touch') { event.preventDefault(); openTest('hitung-cepat', this); }" onclick="openTest('hitung-cepat', this); return false;">
           <div>
             <div class="test-num">Folder 02</div>
             <h2 class="test-title">Tes Hitung Cepat</h2>
             <p class="test-desc">
-              Folder modul Tes Hitung Cepat telah disiapkan. Soal HTML akan ditambahkan kemudian.
+              Latihan penjumlahan angka berurutan dari bawah ke atas dengan batas waktu per kolom dan analisis produktivitas.
             </p>
           </div>
           <div class="test-action">
-            <span class="test-tag">Folder disiapkan</span>
-            <span>Soal menyusul</span>
+            <span class="test-tag">50 Kolom · 15 Detik/Kolom</span>
+            <span>Buka Tes &rarr;</span>
           </div>
-        </div>
+        </a>
       </div>
     </section>
 
@@ -1047,7 +1047,7 @@ body { min-height:100vh; min-height:100svh; width:100%; }
       } else if (route.startsWith('#test-')) {
         // Pulihkan modul latihan yang sedang dibuka setelah halaman di-refresh.
         var savedTest = route.slice(6);
-        if (['angka', 'huruf', 'simbol', 'gambar', 'koran'].includes(savedTest)) {
+        if (['angka', 'huruf', 'simbol', 'gambar', 'koran', 'hitung-cepat'].includes(savedTest)) {
           openTest(savedTest);
         } else {
           showView('home');
