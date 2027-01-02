@@ -1516,8 +1516,8 @@
         <div class="container page-header-flex">
           <div>
             <h2>Riwayat Latihan</h2>
-            <p>Pantau catatan skor, kecepatan, akurasi, dan perkembangan latihan Anda.</p>
-            <p class="text-muted" style="font-size:.82rem;margin-top:8px;max-width:680px;">Riwayat latihan tersimpan pada akun TACTIQ dan dapat diakses kembali setelah login.</p>
+            <p>Pantau angka hasil rekap akhir setiap latihan.</p>
+            <p class="text-muted" style="font-size:.82rem;margin-top:8px;max-width:680px;">Riwayat hasil tes tersimpan pada browser yang digunakan.</p>
           </div>
           <button class="btn btn-blush btn-sm" onclick="navigate('dashboard')">Kembali ke Dashboard</button>
         </div>
@@ -1531,11 +1531,13 @@
                 <tr>
                   <th>Tanggal &amp; Waktu</th>
                   <th>Jenis Latihan</th>
-                  <th>Skor</th>
-                  <th>Benar / Salah</th>
-                  <th>Kecepatan</th>
+                  <th>Total Kerja</th>
+                  <th>Salah</th>
                   <th>Akurasi</th>
-                  <th>Perkembangan</th>
+                  <th>PANKER</th>
+                  <th>JANKER</th>
+                  <th>HANKER</th>
+                  <th>TIANKER</th>
                 </tr>
               </thead>
               <tbody id="historyTableBody"></tbody>
@@ -1741,10 +1743,10 @@
       let rows = [];
       try {
         const saved = JSON.parse(localStorage.getItem(storageKey) || "[]");
-        rows = Array.isArray(saved) ? saved : [];
-        const cleaned = rows.filter(row => !(row.module === "Tes Hitung Cepat" && !Number.isFinite(Number(row.total_count)) && String(row.result_text || "").length > 1000));
-        if (cleaned.length !== rows.length) localStorage.setItem(storageKey, JSON.stringify(cleaned));
-        rows = cleaned;
+        rows = Array.isArray(saved) ? saved.filter(row => row && typeof row === "object") : [];
+        rows = rows.filter(row => String(row.result_text || "").length <= 1000);
+        rows.forEach(row => { delete row.result_text; });
+        localStorage.setItem(storageKey, JSON.stringify(rows));
       } catch (error) { console.error("TACTIQ local history:", error); }
       rows.sort((a, b) => new Date(b.completed_at || 0) - new Date(a.completed_at || 0));
       rows = rows.slice(0, previewOnly ? 5 : 100);
@@ -1757,22 +1759,20 @@
           <div class="empty-state"><div class="empty-icon">0</div><h3>Belum Ada Riwayat Latihan</h3><p>Hasil tes yang sudah selesai akan tersimpan di browser ini.</p></div>`;
         return;
       }
-      target.innerHTML = rows.map(row => {
-        const correct = row.correct_count == null ? "-" : escapeHistoryText(row.correct_count);
-        const incorrect = row.incorrect_count == null ? "-" : escapeHistoryText(row.incorrect_count);
-        const accuracy = row.accuracy == null ? "-" : escapeHistoryText(row.accuracy) + "%";
-        return `<tr>
-          <td>${formatHistoryDate(row.completed_at)}</td>
-          <td>${escapeHistoryText(String(row.product || "").toUpperCase())} · ${escapeHistoryText(row.module || "Latihan")}</td>
-          <td>${row.score == null ? "-" : escapeHistoryText(row.score)}</td>
-          <td>${correct} / ${incorrect}${row.total_count == null ? "" : " (" + escapeHistoryText(row.total_count) + " soal)"}</td>
-          <td>${row.speed_label ? escapeHistoryText(row.speed_label) : "-"}</td>
-          <td>${accuracy}</td>
-          <td style="max-width:260px;white-space:normal;">${row.result_text ? escapeHistoryText(row.result_text) : "-"}</td>
-        </tr>`;
-      }).join("");
+      const val = value => value == null || value === "" ? "-" : escapeHistoryText(value);
+      target.innerHTML = rows.map(row => `<tr>
+        <td>${formatHistoryDate(row.completed_at)}</td>
+        <td>${escapeHistoryText(String(row.product || "").toUpperCase())} · ${escapeHistoryText(row.module || "Latihan")}</td>
+        <td>${val(row.total_count)}</td>
+        <td>${val(row.incorrect_count)}</td>
+        <td>${row.accuracy == null ? "-" : val(row.accuracy) + "%"}</td>
+        <td>${val(row.panker)}</td>
+        <td>${val(row.janker)}</td>
+        <td>${val(row.hanker)}</td>
+        <td>${val(row.tianker)}</td>
+      </tr>`).join("");
       if (empty) empty.style.display = rows.length ? "none" : "block";
-      if (status) status.textContent = rows.length ? `Menampilkan ${rows.length} riwayat tersimpan di browser ini.` : "Belum ada hasil tes yang tersimpan di browser ini.";
+      if (status) status.textContent = rows.length ? `Menampilkan ${rows.length} riwayat hasil tes tersimpan di browser ini.` : "Belum ada hasil tes yang tersimpan di browser ini.";
     }
 
     async function openTraining(productType) {
